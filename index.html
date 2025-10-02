@@ -3,1461 +3,823 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Magzora - Your Story, Your Magazine</title>
-    <!-- Tailwind CSS CDN -->
+    <title>Magzora - Magazine Store</title>
+    <!-- Tailwind CSS for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Supabase JS CDN -->
+    <!-- Supabase JS CDN for database connection -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Loading Playball and Poppins with multiple weights -->
+    <link href="https://fonts.googleapis.com/css2?family=Playball&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // Customizing Tailwind CSS
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'brand-pink': '#ffdbfa', 
+                        'brand-purple': '#924387',
+                        'arrow-bg': '#E9E9E9',
+                        'arrow-icon': '#8D8D8D',
+                        'brand-mauve': '#B49ABB',
+                        'placeholder-gray': '#A3A3A3',
+                    },
+                    fontFamily: {
+                        playball: ['"Playball"', 'cursive'],
+                    }
+                }
+            }
+        }
+    </script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
         body {
-            font-family: 'Inter', sans-serif;
-            background: #FFFFFF;
-            color: #374151;
+            font-family: 'Poppins', sans-serif;
         }
-        /* Continuous scrolling headline animation */
-        @keyframes marquee-ltr {
-            from { transform: translateX(-50%); }
-            to { transform: translateX(0%); }
+        .banner-inner-shadow {
+            box-shadow: inset 0 -2px 2px 0 rgba(0, 0, 0, 0.1);
         }
-        .marquee-container {
-            width: 100%;
-            overflow: hidden;
-            white-space: nowrap;
-        }
-        .marquee-text-wrapper {
-            display: inline-block;
-            animation: marquee-ltr 12s linear infinite;
-        }
-        .marquee-text {
-            display: inline-block;
-        }
-        /* Animated Gradient for Footer */
-        .animated-gradient {
-            background: linear-gradient(-45deg, #fdf2f8, #fce7f3, #fbcfe8, #fdf2f8);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-        }
-
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        
-        /* Smooth Accordion Animation */
-        .accordion-content {
-            transition: max-height 0.4s ease-in-out;
-            max-height: 0;
-            overflow: hidden;
-        }
-
-        /* Hide scrollbar for image swiper */
-        #imageSwiper {
-            -ms-overflow-style: none;  /* IE and Edge */
-            scrollbar-width: none;  /* Firefox */
-        }
-        #imageSwiper::-webkit-scrollbar {
-            display: none; /* Chrome, Safari and Opera */
-        }
-        .like-btn.liked svg {
-            fill: #EF4444; /* red-500 */
-            stroke: #EF4444;
-        }
-        .like-btn svg {
-            transition: all 0.2s ease-in-out;
-        }
-        /* Custom scrollbar for cart items */
-        .cart-items-container::-webkit-scrollbar { width: 8px; }
-        .cart-items-container::-webkit-scrollbar-track { background: #f1f1f1; }
-        .cart-items-container::-webkit-scrollbar-thumb { background: #888; border-radius: 4px; }
-        .cart-items-container::-webkit-scrollbar-thumb:hover { background: #555; }
-
-        /* --- NEW: Page Transition Animation --- */
-        .page-transition {
-            transition: opacity 0.4s ease-in-out, transform 0.4s ease-in-out;
-            opacity: 0;
-            transform: translateY(20px);
-            pointer-events: none;
-        }
-        .page-transition.visible {
-            opacity: 1;
-            transform: translateY(0);
-            pointer-events: auto;
-        }
-        
-        /* Order Status Animation */
-        @keyframes fadeInStatus {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .status-display {
-            animation: fadeInStatus 0.5s ease-out forwards;
-        }
-
-        /* --- NEW: Form Input Animations --- */
-        .form-input-group {
+        /* Class for the fade-out effect on long text */
+        .truncate-fade {
             position: relative;
         }
-        .form-input {
-            transition: border-color 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
-        }
-        .form-input:focus {
-            border-color: #db2777; /* pink-500 */
-            box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.2);
-        }
-        .form-label {
+        /* The fade effect is only applied if the class is present */
+        .truncate-fade::after {
+            content: '';
             position: absolute;
-            left: 1rem;
-            top: 50%;
-            transform: translateY(-50%);
-            background: white;
-            padding: 0 0.25rem;
-            color: #6b7280;
-            transition: all 0.2s ease-in-out;
-            pointer-events: none;
-        }
-        .form-input:focus + .form-label,
-        .form-input:not(:placeholder-shown) + .form-label {
             top: 0;
-            font-size: 0.75rem;
-            color: #db2777;
+            right: 0;
+            bottom: 0;
+            width: 30%; /* Width of the fade gradient */
+            background: linear-gradient(to right, rgba(255, 255, 255, 0), rgba(255, 255, 255, 1) 80%);
         }
-
-        /* --- NEW: Button Loading Spinner --- */
-        @keyframes spin {
-            to { transform: rotate(360deg); }
+        .review-card-shadow {
+            box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
         }
-        .spinner {
-            display: inline-block;
-            width: 1.25rem;
-            height: 1.25rem;
-            border: 2px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            border-top-color: #fff;
-            animation: spin 0.6s linear infinite;
+       
+        /* Carousel Styles */
+        .carousel-wrapper {
+            position: relative;
+            width: 100%;
+            height: 160px; /* Adjusted height */
+            margin-top: 0.5rem; /* Reduced top margin */
         }
-
-        /* --- NEW: Custom Toast Notification --- */
-        #toast-notification {
-            position: fixed;
-            bottom: -100px;
+        .review-card {
+            position: absolute;
+            top: 50%;
             left: 50%;
-            transform: translateX(-50%);
-            transition: bottom 0.5s ease-in-out;
-            z-index: 100;
+            transform: translate(-50%, -50%);
+            transition: transform 0.5s ease, opacity 0.5s ease, z-index 0.5s ease;
+            opacity: 0;
+            z-index: 1;
+            width: 264px;
         }
-        #toast-notification.show {
-            bottom: 20px;
+        .review-card.is-active {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+            z-index: 10;
+        }
+        .review-card.is-prev {
+            transform: translate(calc(-50% - 130px), -50%) scale(0.8);
+            opacity: 0.6;
+            z-index: 5;
+        }
+        .review-card.is-next {
+            transform: translate(calc(-50% + 130px), -50%) scale(0.8);
+            opacity: 0.6;
+            z-index: 5;
+        }
+        /* Review Overlay */
+        #review-overlay {
+            transition: opacity 0.3s ease-in-out;
+        }
+        #review-modal {
+            transition: transform 0.3s ease-in-out;
+        }
+        /* 2-line clamp for review text */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;  
+            overflow: hidden;
         }
     </style>
 </head>
-<body class="antialiased text-gray-800">
+<body class="bg-white">
 
-    <!-- All main content including overlays will be here -->
-    <main id="mainPage">
-        <!-- Dynamic Main Page Header -->
-        <header id="mainHeader" class="fixed top-0 left-0 right-0 z-20 transition-all duration-300 py-4">
-            <div class="container mx-auto flex justify-between items-center px-6 sm:px-10 lg:px-16">
-                <!-- Hamburger Menu -->
-                <button id="mainMenuBtn" class="text-white hover:text-gray-300 transition-colors duration-200 focus:outline-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+    <!-- 
+      Top Announcement Banner
+     -->
+    <div id="announcement-banner" class="bg-brand-pink w-full fixed top-0 left-0 right-0 z-[60] banner-inner-shadow">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-[34px]">
+                <button aria-label="Previous Announcement" class="p-1 rounded-full text-brand-purple hover:bg-purple-200/50 transition-colors duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
                     </svg>
                 </button>
-                
-                <!-- Logo -->
-                <span id="mainLogo" class="text-2xl font-medium text-black opacity-0 transition-opacity duration-300" style="font-family: 'Poppins', sans-serif;">MAGZORA</span>
-    
-                <!-- Cart Icon -->
-                <button id="mainCartBtn" class="relative transition-colors duration-200 focus:outline-none">
-                    <img id="mainCartImg" src="https://img.icons8.com/?size=100&id=22167&format=png&color=FFFFFF" alt="Cart Icon" class="h-6 w-6">
-                    <span id="mainCartBadge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
+                <p class="text-center text-[10.6px] font-medium text-brand-purple whitespace-nowrap">
+                    Free Delivery on more than 1 magazines
+                </p>
+                <button aria-label="Next Announcement" class="p-1 rounded-full text-brand-purple hover:bg-purple-200/50 transition-colors duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                    </svg>
                 </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 
+      Content Wrapper
+     -->
+    <div class="mt-[34px]">
+
+        <!-- 
+          Main Navigation Bar
+         -->
+        <header class="bg-white w-full shadow-sm border-b border-gray-200 sticky top-[34px] z-50">
+            <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-[47px] space-x-2">
+                    <!-- Left Section: Hamburger Menu & Logo -->
+                    <div class="flex items-center space-x-2 flex-shrink-0">
+                        <button aria-label="Open Menu" class="p-2 rounded-md text-gray-800 hover:bg-gray-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16m-7 6h7" />
+                            </svg>
+                        </button>
+                        <span class="text-[14.3px] font-semibold text-gray-900">Magzora</span>
+                    </div>
+
+                    <!-- 
+                      CENTER SECTION: FORMERLY & SEARCH BAR
+                     -->
+                    <div class="flex items-center justify-center flex-1 min-w-0 px-1">
+                        <div class="flex items-center space-x-2">
+                            <div class="border border-black px-2 h-7 flex items-center font-playball text-[8.6px] text-gray-700 whitespace-nowrap">
+                                Formerly "Magz For You"
+                            </div>
+                              <div class="bg-gray-200 px-2 h-7 flex items-center w-24 sm:w-28">
+                                <span class="text-gray-500 text-[7.2px] font-medium">Search Now...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Section: Cart Icon -->
+                    <div class="flex items-center flex-shrink-0">
+                        <button aria-label="Open Cart" class="p-2 rounded-full text-gray-800 hover:bg-gray-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
             </div>
         </header>
 
-        <!-- Sale Headline Container -->
-        <div class="relative w-full bg-pink-100 py-2 shadow-inner marquee-container">
-            <div class="marquee-text-wrapper">
-                <div class="marquee-text">
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                </div>
-                <!-- Duplicate content for seamless loop -->
-                <div class="marquee-text">
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                </div>
-            </div>
-        </div>
-        
-        <div class="relative">
+        <!-- 
+          Main Content
+         -->
+        <main>
             <!-- Hero Image -->
-            <div class="w-full">
-                <picture>
-                    <source 
-                        media="(min-width: 1024px)" 
-                        srcset="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/sec1big.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL3NlYzFiaWcucG5nIiwiaWF0IjoxNzU3MzMyMTQzLCJleHAiOjE3ODg4NjgxNDN9.o5EMY-Sa6rp0shiG4P_1JZXrmiCqqXnC71mkL9Dfhgc">
-                    <img 
-                        src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/sec1.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL3NlYzEucG5nIiwiaWF0IjoxNzU3Mjc0NDcxLCJleHAiOjE3ODg4MTA0NzF9.1LSzTHUXArgJ--PZVDDkgveg3gvXJq1DyfBqIudMxRE" 
-                        alt="Aesthetic Travel Collage" 
-                        class="w-full h-auto object-cover shadow-lg">
-                </picture>
-            </div>
-        </div>
-
-        <!-- Text and Shop Now Button Section -->
-        <div class="text-center my-8 px-4">
-            <p class="text-gray-800 text-base sm:text-lg max-w-2xl mx-auto">
-                Explore our curated collection of magazines, designed to inspire creativity and spark your imagination. Find your next great read today.
-            </p>
-            <button id="shopNowBtn" class="mt-6 bg-transparent border-2 border-black text-black font-bold py-2 px-10 rounded-none hover:bg-black hover:text-white transition-colors duration-300">
-                Shop Now
-            </button>
-        </div>
-
-        <!-- Section break line -->
-        <div class="w-full h-[2px] bg-black shadow-md mt-8 mb-8 mx-auto"></div>
-
-        <!-- Explore Our Collection Section -->
-        <div class="text-center my-8 px-4">
-            <a href="#" class="inline-block mb-4">
-                <img src="https://img.icons8.com/?size=100&id=79232&format=png&color=000000" alt="Magzora Logo" class="h-16 w-16 mx-auto">
-            </a>
-            <h2 class="text-2xl font-bold text-gray-800 mb-2" style="font-family: 'Poppins', sans-serif;">Explore Our Collection</h2>
-            <p class="text-gray-600 text-base max-w-2xl mx-auto">
-                Dive into a world of stories, art, and knowledge with our handpicked selection of magazines.
-            </p>
-        </div>
-
-        <!-- Full-width Image Section -->
-        <div class="w-full my-8">
-            <a href="#">
-                <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/sec2render.jpg?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL3NlYzJyZW5kZXIuanBnIiwiaWF0IjoxNzU3NDA0NjE0LCJleHAiOjE3ODg5NDA2MTR9.WwyeBTB9mabXgKB8pLsH5E91ozAHtckJf9iJGOs1hb0"
-                     alt="Vibrant collection of magazines"
-                     class="w-full h-auto object-cover">
-            </a>
-        </div>
-
-        <!-- Product Grid -->
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 pb-0">
-            <div class="main-page-grid grid grid-cols-2 gap-4">
-                <!-- Products will be loaded here by script -->
-            </div>
-        </div>
-
-        <!-- Horizontal line separator -->
-        <div class="w-full h-[2px] bg-black shadow-md mt-8 mb-8 mx-auto"></div>
-        
-        <!-- New Collection Image Section -->
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 pb-0">
-            <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/collectionhead.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2NvbGxlY3Rpb25oZWFkLnBuZyIsImlhdCI6MTc1NzQxMzE2OCwiZXhwIjoxNzg4OTQ5MTY4fQ.iCA_YeDzzjNcUEQWnN7N5oDMS8YW9EDirXT5OKgyLlA" alt="Our Collection" class="w-full h-auto object-cover">
-        </div>
-
-        <!-- Collection Description -->
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 text-center pt-6">
-            <p class="text-gray-700 text-sm leading-relaxed max-w-3xl mx-auto">
-                Introducing "The Curator's Folio," a premier collection where every issue is a masterpiece of storytelling and design. Each edition is thoughtfully curated to bring you exclusive content, breathtaking visuals, and insightful narratives from leading creators around the globe.
-            </p>
-        </div>
-        
-        <!-- Centered Image for Collection -->
-        <div class="container mx-auto px-16 sm:px-32 lg:px-56 text-center pt-12">
-            <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/c1.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2MxLnBuZyIsImlhdCI6MTc1NzQxNDgwNywiZXhwIjoxNzg4OTUwODA3fQ.UhuZ1ywR7RYxR9KXfp4enYDH1HTTNV6ct2C-wq-yrE8" alt="The Curator's Folio Magazine Cover" class="w-full max-w-lg mx-auto h-auto object-cover">
-        </div>
-
-        <!-- Product Count Display -->
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 pt-8 pb-4 text-left">
-            <p class="text-base font-medium pl-2" style="font-family: 'Poppins', sans-serif; color: #626262;">
-                Showing 2 of 8 Products:
-            </p>
-        </div>
-
-        <!-- New Product Grid -->
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 pt-4 pb-0">
-            <div class="main-page-grid grid grid-cols-2 gap-4">
-                <!-- Products will be loaded here by script -->
-            </div>
-        </div>
-
-        <!-- Centered Image for Second Collection -->
-        <div class="container mx-auto px-16 sm:px-32 lg:px-56 text-center pt-12">
-            <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/c2.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2MyLnBuZyIsImlhdCI6MTc1NzQxODUzMSwiZXhwIjoxNzg4OTU0NTMxfQ.7948AAdCu7LN_L9ZlJ4YHgGkajqpCBMWL03VOUGvFDA" alt="The Curator's Folio Magazine Spread" class="w-full max-w-lg mx-auto h-auto object-cover">
-        </div>
-
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 pt-8 pb-4 text-left">
-            <p class="text-base font-medium pl-2" style="font-family: 'Poppins', sans-serif; color: #626262;">
-                Showing 2 of 8 Products:
-            </p>
-        </div>
-
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 pt-4 pb-0">
-            <div class="main-page-grid grid grid-cols-2 gap-4">
-                <!-- Products will be loaded here by script -->
-            </div>
-        </div>
-
-        <div class="container mx-auto px-16 sm:px-32 lg:px-56 text-center pt-12">
-            <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/c3.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2MzLnBuZyIsImlhdCI6MTc1NzQxODY4OSwiZXhwIjoxNzg4OTU0Njg5fQ.9Fy1iAsAp-3VgKmpKwqIJFmMk_2NknJTEnIxGbSai6w" alt="The Curator's Folio Magazine Details" class="w-full max-w-lg mx-auto h-auto object-cover">
-        </div>
-
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 pt-8 pb-4 text-left">
-            <p class="text-base font-medium pl-2" style="font-family: 'Poppins', sans-serif; color: #626262;">
-                Showing 2 of 8 Products:
-            </p>
-        </div>
-
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 pt-4 pb-0">
-            <div class="main-page-grid grid grid-cols-2 gap-4">
-                 <!-- Products will be loaded here by script -->
-            </div>
-        </div>
-
-        <div class="w-full h-[2px] bg-black shadow-md mt-12 mb-0 mx-auto"></div>
-
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 pb-12 text-center pt-8">
-            <div class="w-full my-8">
-                <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/magzlogo.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL21hZ3psb2dvLnBuZyIsImlhdCI6MTc1NzI3NTQ4OCwiZXhwIjoxNzg4ODExNDg4fQ.Bv2lpF46cCod5sDdEjnJ1DEBc5oOPGpDzP5-HcnZTc0" alt="Magzora Logo" class="w-32 mx-auto">
-            </div>
-            <p class="text-gray-700 text-sm leading-relaxed">
-                Welcome to Magzora, where your stories come to life. We believe in the power of personal narrative and creative expression. Discover beautifully crafted magazines that inspire and captivate. Join our community and share your unique voice with the world.
-            </p>
-        </div>
-
-        <footer class="relative pt-12 pb-8 animated-gradient">
-            <div class="container mx-auto px-4 sm:px-8 lg:px-16 text-center relative">
-                <div class="mb-6">
-                    <span class="text-2xl font-light text-gray-800 tracking-wider" style="font-family: 'Poppins', sans-serif;">MAGZORA</span>
+            <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/sec1.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL3NlYzEucG5nIiwiaWF0IjoxNzU4OTg1NjcyLCJleHAiOjE3OTA1MjE2NzJ9.1uSPDS0KakkbpFDP_BxQlbo_YaSFIO9jc9d6K67iJOk" alt="Promotional banner for magazines" class="w-full h-auto object-cover">
+           
+            <!-- Pink Container with Image, Text and Button -->
+            <div class="h-[315px] bg-brand-pink flex items-center justify-center py-4">
+                <div class="flex flex-col items-center text-center">
+                    <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/wtmimage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL3d0bWltYWdlLnBuZyIsImlhdCI6MTc1OTAwMzgxMiwiZXhwIjoxNzkwNTM5ODEyfQ.q5YZ3LklWc6-dgDTK53dFyvz6OjwhYcuaMObcVFKZ4s" alt="Welcome to Magzora illustration" class="w-[140px] h-[121px] object-contain">
+                    <p class="text-[12.9px] font-medium italic text-gray-800 px-[38px] leading-relaxed mt-3">
+                        Explore our curated collection of magazines, designed to inspire creativity and spark your imagination. Find your next great read today.
+                    </p>
+                    <button class="mt-5 w-[145px] h-[46px] bg-transparent border-2 border-black text-[15.8px] font-semibold text-black hover:bg-black hover:text-white transition-colors duration-300 flex-shrink-0">
+                        Shop Now
+                    </button>
                 </div>
-                <div class="flex justify-center space-x-6 mb-6 text-sm">
-                    <a href="#" class="text-gray-600 hover:text-gray-900">Home</a>
-                    <a href="#" class="text-gray-600 hover:text-gray-900">Shop</a>
-                    <a href="#" class="text-gray-600 hover:text-gray-900">About</a>
-                    <a href="#" class="text-gray-600 hover:text-gray-900">Contact</a>
-                    <a href="#" id="footerTrackOrderBtn" class="text-gray-600 hover:text-gray-900">Track Order</a>
+            </div>
+
+            <!-- Image Section -->
+            <div>
+                <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/scimage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL3NjaW1hZ2UucG5nIiwiaWF0IjoxNzU5MDA1NTc5LCJleHAiOjE3OTA1NDE1Nzl9.NbRJEDs6qZSyTKfH1HHGW4-W4k10igJRC24I3QQ2mHQ" alt="Abstract background" class="w-full h-auto object-cover">
+            </div>
+
+            <!-- Shop Collection Section -->
+            <div class="pt-[29px]">
+                <div class="text-center">
+                    <h2 class="text-[22.9px] font-bold text-gray-900">Shop Collection</h2>
+                    <p class="mt-[29px] px-[43px] text-center text-[12.9px] font-medium text-gray-700 max-w-3xl mx-auto leading-relaxed">
+                        We bring you the top trends in the markets. Shop our top curated designs with one click.
+                    </p>
                 </div>
-                <div class="flex justify-center space-x-6 mb-8">
-                    <a href="#" class="text-gray-600 hover:text-gray-900">
-                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z" clip-rule="evenodd" /></svg>
+
+                <div class="px-[43px]">
+                    <div class="mt-[35px] flex items-center justify-between">
+                        <p id="magazine-counter" class="text-[12.9px] font-bold text-gray-900">
+                            Showing 02 of 12 magazines:
+                        </p>
+                        <div class="flex items-center space-x-2">
+                            <button id="magazine-prev-btn" class="w-[28.6px] h-[28.6px] bg-arrow-bg rounded-full flex items-center justify-center shadow-[0_1px_3px_rgba(55,65,81,0.5)] hover:bg-gray-300 transition-colors duration-300 disabled:opacity-50 disabled:cursor-not-allowed">
+                               <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-arrow-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19 11H7.83l2.88-2.88a.996.996 0 1 0-1.41-1.41L4.71 11.3a.996.996 0 0 0 0 1.41L9.3 17.3a.996.996 0 1 0 1.41-1.41L7.83 13H19c.55 0 1-.45 1-1s-.45-1-1-1z"/>
+                                </svg>
+                            </button>
+                            <button id="magazine-next-btn" class="w-[28.6px] h-[28.6px] bg-arrow-bg rounded-full flex items-center justify-center shadow-[0_1px_3px_rgba(55,65,81,0.5)] hover:bg-gray-300 transition-colors duration-300">
+                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-arrow-icon" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M5 13c.55 0 1-.45 1-1s-.45-1-1-1h11.17l-2.88-2.88a.996.996 0 1 1 1.41-1.41l4.59 4.59a.996.996 0 0 1 0 1.41l-4.59 4.59a.996.996 0 1 1-1.41-1.41L16.17 13H5z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+               
+                <div class="mt-6 overflow-hidden">
+                    <div id="magazine-slider-container" class="flex transition-transform duration-500 ease-in-out">
+                        <!-- Magazine slides will be dynamically injected here by JavaScript -->
+                    </div>
+                </div>
+
+
+                <!-- Full-width Image Section -->
+                <div class="mt-10">
+                    <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/ttimage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL3R0aW1hZ2UucG5nIiwiaWF0IjoxNzU5MDU4NTE2LCJleHAiOjE3OTA1OTQ1MTZ9.dxbwBTVx22ed_lod8v30cH-wHyXqjdP10I3WCyW7ayE" alt="Top Trends in the Market" class="w-full h-auto object-cover">
+                </div>
+
+                <!-- Descriptive text below image -->
+                <div class="text-center">
+                    <p class="text-[12.9px] font-medium text-gray-800 px-[110px] leading-relaxed">
+                        Dive into a world of stories<br>with our selection of magazines.
+                    </p>
+                </div>
+               
+                <!-- Magazine Product Grid 2 -->
+                <div id="magazine-grid-container-2" class="mt-6 px-[43px]">
+                    <div class="grid grid-cols-2 gap-4">
+                        <!-- Magazine cards will be loaded here by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- Pink container section -->
+                <div class="mt-10 w-full bg-brand-pink h-[300px] flex flex-col items-center justify-center px-4">
+                    <p class="text-center text-[17.2px] font-medium text-gray-800">Didn't Found Your Favourite Magazine?</p>
+                    <div class="mt-3 inline-block bg-brand-mauve px-6 py-2">
+                        <p class="text-center text-[11.5px] font-medium text-black">We Found You a Solution…</p>
+                    </div>
+                    <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/cmimage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2NtaW1hZ2UucG5nIiwiaWF0IjoxNzU5MTMzODczLCJleHAiOjE3OTA2Njk4NzN9.ZzedvrkvDqB_4-Y-DullNquFobcIrqCrQRhcO-jzo-o" 
+                         alt="Custom Magazine solution" 
+                         class="mt-4 h-[164px] object-contain">
+                </div>
+
+                <!-- Get Your Prints Section -->
+                <div class="text-center pt-10">
+                    <h2 class="text-[22.9px] font-bold text-gray-900">Get Your Prints</h2>
+                    <p class="mt-4 px-[59px] text-center text-[12.9px] font-medium text-gray-700 max-w-3xl mx-auto leading-relaxed">
+                        We bring you the variety of options to catch the vibe of Magzora aesthetics.
+                    </p>
+                </div>
+               
+                <!-- Full-width Image for Prints -->
+                <div class="mt-6">
+                     <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/mpoptions.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL21wb3B0aW9ucy5wbmciLCJpYXQiOjE3NTkxNDAxMTYsImV4cCI6MTc5MDY3NjExNn0.e8kGvgy2vDNPIYh0uEBjG5WTt2tIBuIctpLRDH9tcaE" alt="Magazine Print Options" class="w-full h-auto object-cover">
+                </div>
+               
+                <!-- About Us Image -->
+                <div class="mt-12">
+                    <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/aboutimage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2Fib3V0aW1hZ2UucG5nIiwiaWF0IjoxNzU5MTQ0MjIyLCJleHAiOjE3OTA2ODAyMjJ9.TbaQBeK-BuhCmPYn8c6GvgUvPfzOJuXoEIqCaEKOMzk" alt="About Magzora" class="w-full h-auto object-cover">
+                </div>
+               
+                <!-- Final Pink Container -->
+                <div class="mt-20 w-full bg-brand-pink h-[325px] flex flex-col items-center justify-start text-center pt-10">
+                    <h2 class="text-[20px] font-medium text-gray-900">Gift Your Special Ones</h2>
+                    <p class="mt-3 px-[57px] text-[12.9px] font-medium text-gray-700 max-w-3xl mx-auto leading-relaxed">
+                        Get exclusive discounts and premium packaging. We Deliver with Love & Care.
+                    </p>
+                    <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/giftpackage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2dpZnRwYWNrYWdlLnBuZyIsImlhdCI6MTc1OTE0NTcyOSwiZXhwIjoxNzkwNjgxNzI5fQ.3zTWqx1qaXXqzmPkHFCdGKC-nJewBwTRd9drdMSjCNo" 
+                         alt="Gift packaging" 
+                         class="mt-5 h-[90px] object-contain">
+                    <button class="mt-6 w-[145px] h-[46px] bg-transparent border-2 border-black text-[15.8px] font-semibold text-black hover:bg-black hover:text-white transition-colors duration-300 flex-shrink-0">
+                        Gift Now
+                    </button>
+                </div>
+               
+                <!-- Creative Thought Box Section -->
+                <div class="text-center py-10">
+                    <h2 class="text-[22.9px] font-medium text-gray-900">Creative Thought Box</h2>
+                    <p class="mt-4 px-8 text-[12.9px] font-medium italic text-gray-700 max-w-2xl mx-auto leading-relaxed">
+                        Share your ideas and provide realtime feedback to help us get more productive for you.
+                    </p>
+                    <div class="mt-6 px-[37px]">
+                        <textarea id="thought-box"
+                                  class="w-full h-[208px] border-2 border-black p-4 font-medium resize-none focus:outline-none focus:ring-2 focus:ring-brand-purple placeholder:text-placeholder-gray placeholder:font-medium text-base placeholder:text-base"
+                                  placeholder="Share anything you want us to improve…"></textarea>
+                    </div>
+                    <div class="mt-6">
+                        <button id="share-now-btn" disabled
+                                class="w-[145px] h-[46px] bg-gray-400 text-white border-2 border-gray-400 text-[15.8px] font-semibold transition-colors duration-300 flex-shrink-0 disabled:opacity-70 disabled:cursor-not-allowed">
+                            Share Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Customer Reviews Section -->
+                <div class="mt-8 w-full bg-brand-pink h-[386px] flex flex-col items-center overflow-hidden">
+                    <div class="text-center pt-8">
+                         <h2 class="text-[22.9px] font-bold text-gray-900">Customer Reviews</h2>
+                         <p class="mt-4 px-[48px] text-center text-[12.9px] font-medium text-gray-700 max-w-3xl mx-auto leading-relaxed">
+                             The customers reviews speak more louder. This help us improve and get creative.
+                         </p>
+                         <div id="star-rating-container" class="mt-6 w-[172px] mx-auto flex justify-around items-center cursor-pointer">
+                             <!-- Star SVGs -->
+                             <svg class="w-[19px] h-[19px] text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.35 7.18h7.55l-6.1 4.44 2.35 7.18L12 16.54l-6.1 4.44 2.35-7.18L2.1 9.18h7.55L12 2z" /></svg>
+                             <svg class="w-[23px] h-[23px] text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.35 7.18h7.55l-6.1 4.44 2.35 7.18L12 16.54l-6.1 4.44 2.35-7.18L2.1 9.18h7.55L12 2z" /></svg>
+                             <svg class="w-[27px] h-[27px] text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.35 7.18h7.55l-6.1 4.44 2.35 7.18L12 16.54l-6.1 4.44 2.35-7.18L2.1 9.18h7.55L12 2z" /></svg>
+                             <svg class="w-[31px] h-[31px] text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.35 7.18h7.55l-6.1 4.44 2.35 7.18L12 16.54l-6.1 4.44 2.35-7.18L2.1 9.18h7.55L12 2z" /></svg>
+                             <svg class="w-[35px] h-[35px] text-black" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l2.35 7.18h7.55l-6.1 4.44 2.35 7.18L12 16.54l-6.1 4.44 2.35-7.18L2.1 9.18h7.55L12 2z" /></svg>
+                         </div>
+                    </div>
+                    <!-- Carousel Wrapper -->
+                    <div id="review-carousel-wrapper" class="carousel-wrapper">
+                         <!-- Review cards will be injected here by JS -->
+                    </div>
+                </div>
+               
+                <!-- Chat Section -->
+                <div class="text-center py-10">
+                    <h2 class="text-[22.9px] font-medium text-gray-900">Chat With Us</h2>
+                    <p class="mt-4 px-[45px] text-[12.9px] font-medium text-gray-700 max-w-3xl mx-auto leading-relaxed">
+                        Discuss the matters and get to know about thoughts of Magzorians with live chatting.
+                    </p>
+                    <div class="mt-8">
+                        <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/chatimage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2NoYXRpbWFnZS5wbmciLCJpYXQiOjE3NTkyMzU3NjQsImV4cCI6MTc5MDc3MTc2NH0.z04laa4Ik56QKcF94RY95DeHj9p4wM4YjQQY0aSTKig" alt="Chat illustration" class="w-full h-auto object-cover">
+                    </div>
+                    <div class="mt-8">
+                         <button class="w-[145px] h-[46px] bg-transparent border-2 border-black text-[15.8px] font-semibold text-black hover:bg-black hover:text-white transition-colors duration-300 flex-shrink-0 mx-auto">
+                            Chat Now
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Newspaper Image -->
+                <div class="mt-8">
+                    <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/newspaper.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL25ld3NwYXBlci5wbmciLCJpYXQiOjE3NTkyMzYzMzksImV4cCI6MTc5MDc3MjMzOX0.0N6SOP3hID40y_VMN9JwAOFXG_Ppxj19HOo4I9V0ePY" alt="Newspaper clipping about Magzora" class="w-full h-auto object-cover">
+                </div>
+               
+                <!-- Reach Us Section -->
+                <div class="mt-12 w-full bg-brand-pink h-[520px] flex flex-col items-center">
+                    <div class="text-center pt-10">
+                         <h2 class="text-[20px] font-medium text-gray-900">Reach Us</h2>
+                         <p class="mt-4 px-[35px] text-[12.9px] font-medium text-gray-700 max-w-3xl mx-auto leading-relaxed">
+                             Kindly fill in the required information and your desired query. Our team will reach out to you shortly.
+                         </p>
+                    </div>
+                    <div class="w-full px-[50px] mt-6 space-y-3">
+                        <input type="text" placeholder="Full name" class="w-full h-[40px] px-4 font-medium border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-purple text-base">
+                        <input type="email" placeholder="Email Address" class="w-full h-[40px] px-4 font-medium border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-purple text-base">
+                        <textarea placeholder="Briefly write your query…" class="w-full h-[120px] px-4 py-2 font-medium border border-gray-400 rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-brand-purple text-base"></textarea>
+                    </div>
+                    <div class="mt-8">
+                        <button class="w-[145px] h-[46px] bg-transparent border-2 border-black text-[15.8px] font-semibold text-black hover:bg-black hover:text-white transition-colors duration-300 flex-shrink-0">
+                            Send Request
+                        </button>
+                    </div>
+                </div>
+
+
+            </div>
+        </main>
+       
+        <footer class="py-16">
+            <div class="text-center mb-12">
+                <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/magzlogo.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL21hZ3psb2dvLnBuZyIsImlhdCI6MTc1OTMxMzk2MCwiZXhwIjoxNzkwODQ5OTYwfQ.3AgvYMi3xROIdDuTzecc40Q1KrWgjQFCmh0xdrILjU8" alt="Magzora Logo" class="h-20 mx-auto">
+                <h2 class="text-2xl font-semibold mt-2">Magzora</h2>
+                <p class="text-xs text-gray-600 mt-1">Your Stories, Our Creativity</p>
+            </div>
+           
+            <div class="mt-12 px-8 flex justify-between">
+                <div class="space-y-8 text-left">
+                    <div>
+                        <h3 class="font-bold">Explore Now</h3>
+                        <ul class="mt-3 space-y-2 text-sm text-gray-700">
+                            <li><a href="#" class="hover:underline">About Us</a></li>
+                            <li><a href="#" class="hover:underline">Our Collection</a></li>
+                            <li><a href="#" class="hover:underline">Order Now</a></li>
+                            <li><a href="#" class="hover:underline">Pack A Gift</a></li>
+                            <li><a href="#" class="hover:underline">Join Community</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h3 class="font-bold">Get In Touch</h3>
+                        <ul class="mt-3 space-y-2 text-sm text-gray-700">
+                            <li><a href="#" class="hover:underline">Reach Us</a></li>
+                            <li><a href="#" class="hover:underline">Send Query</a></li>
+                            <li><a href="#" class="hover:underline">Order Tracker</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="space-y-6 text-right">
+                    <a href="#" class="flex items-center justify-end space-x-2 text-sm">
+                        <span>@magzforyou</span>
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M13.6,8V0l8,8l-8,8v-6c-8,0-10,4-10,9c1-9,4-14,10-14Z" clip-rule="evenodd" /></svg>
                     </a>
-                    <a href="#" class="text-gray-600 hover:text-gray-900">
-                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12.315 2c2.43 0 2.784.013 3.808.06 1.064.049 1.791.218 2.427.465a4.902 4.902 0 011.772 1.153 4.902 4.902 0 011.153 1.772c.247.636.416 1.363.465 2.427.048 1.024.06 1.378.06 3.808s-.012 2.784-.06 3.808c-.049 1.064-.218 1.791-.465 2.427a4.902 4.902 0 01-1.153 1.772 4.902 4.902 0 01-1.772 1.153c-.636.247-1.363.416-2.427.465-1.024.048-1.378.06-3.808.06s-2.784-.012-3.808-.06c-1.064-.049-1.791-.218-2.427-.465a4.902 4.902 0 01-1.772-1.153 4.902 4.902 0 01-1.153-1.772c-.247-.636-.416-1.363-.465-2.427-.048-1.024-.06-1.378-.06-3.808s.012-2.784.06-3.808c.049-1.064.218-1.791.465-2.427a4.902 4.902 0 011.153-1.772A4.902 4.902 0 016.08 2.525c.636-.247 1.363-.416-2.427-.465C9.53 2.013 9.884 2 12.315 2zM12 7.167a4.833 4.833 0 100 9.666 4.833 4.833 0 000-9.666zM12 15a3 3 0 110-6 3 3 0 010 6zm4.833-7.75a1.25 1.25 0 100 2.5 1.25 1.25 0 000-2.5z" clip-rule="evenodd" /></svg>
-                    </a>
-                    <a href="#" class="text-gray-600 hover:text-gray-900">
-                        <svg class="h-6 w-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.71v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" /></svg>
+                    <a href="#" class="flex items-center justify-end space-x-2 text-sm">
+                        <span>magzora.netlify.app</span>
+                        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12,2A10,10,0,1,0,22,12,10,10,0,0,0,12,2Zm0,18a8,8,0,1,1,8-8A8,8,0,0,1,12,20Zm-1-13h2v6h-2Zm0,8h2v2h-2Z" /></svg>
                     </a>
                 </div>
-                <p class="text-gray-500 text-xs">&copy; 2025 Magzora. All Rights Reserved.</p>
+            </div>
+
+            <div class="mt-16 px-8">
+                <div class="flex items-center">
+                    <div class="flex-1 h-px bg-black"></div>
+                    <div class="w-3 h-3 bg-black transform rotate-45 mx-2"></div>
+                    <div class="flex-1 h-px bg-black"></div>
+                </div>
+                 <p class="text-center text-xs text-gray-600 mt-6">Magzora All Rights Reserved 2025</p>
             </div>
         </footer>
-    </main>
-
-    <div id="shopPage" class="hidden">
-        <!-- Sale Headline Container -->
-        <div class="relative w-full bg-pink-100 py-2 shadow-inner marquee-container">
-            <div class="marquee-text-wrapper">
-                <div class="marquee-text">
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                </div>
-                 <div class="marquee-text">
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Shop Page Header -->
-        <header class="bg-white shadow-md sticky top-0 z-10">
-            <div class="container mx-auto flex justify-between items-center py-4 px-6 sm:px-10 lg:px-16">
-                <button id="backToMainBtn" class="text-black hover:text-gray-600 transition-colors duration-200 focus:outline-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-                    </svg>
-                </button>
-                <span class="text-xl font-medium text-black" style="font-family: 'Poppins', sans-serif;">Shop Your Choice</span>
-                <button id="shopCartBtn" class="relative text-black hover:text-gray-600 transition-colors duration-200 focus:outline-none">
-                    <img src="https://img.icons8.com/?size=100&id=22167&format=png&color=000000" alt="Cart Icon" class="h-6 w-6">
-                    <span id="shopCartBadge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
-                </button>
-            </div>
-        </header>
-
-        <!-- Shop Content -->
-        <div class="container mx-auto px-4 sm:px-8 lg:px-16 py-8">
-            <div class="flex items-stretch justify-center mb-8 gap-2">
-                <input id="searchInput" type="text" placeholder="Search for magazines..." class="w-full max-w-lg py-3 pl-4 border-2 border-black rounded-lg focus:outline-none focus:border-black transition-colors">
-                <button class="flex items-center justify-center p-3 border-2 border-black rounded-lg hover:bg-gray-100 focus:outline-none focus:border-black transition-colors">
-                    <img src="https://img.icons8.com/?size=100&id=69913&format=png&color=000000" alt="Filter Icon" class="h-6 w-6">
-                </button>
-            </div>
-
-            <div id="shopProductGrid" class="grid grid-cols-2 gap-4">
-                <!-- All products will be loaded here dynamically -->
-            </div>
-        </div>
     </div>
-
-    <!-- NEW: Magazine Detail Page -->
-    <div id="magazineDetailPage" class="hidden bg-white">
-        <!-- Sale Headline Container -->
-        <div class="relative w-full bg-pink-100 py-2 shadow-inner marquee-container">
-            <div class="marquee-text-wrapper">
-                <div class="marquee-text">
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
+   
+    <!-- Add Review Overlay -->
+    <div id="review-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-[70] hidden items-center justify-center opacity-0">
+        <div id="review-modal" class="bg-white rounded-lg shadow-xl w-11/12 max-w-md p-6 transform scale-95">
+            <div id="review-form-content">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold">Add Your Rating</h2>
+                    <button id="close-review-modal" class="text-gray-500 hover:text-gray-800 text-3xl leading-none">&times;</button>
                 </div>
-                <div class="marquee-text">
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                    <span class="text-xs font-semibold text-rose-800 tracking-wide pr-10">GET 20% OFF ON YOUR FIRST ORDER</span>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Magazine Detail Page Header -->
-        <header class="bg-white shadow-md sticky top-0 z-20">
-            <div class="container mx-auto flex justify-between items-center py-4 px-6 sm:px-10 lg:px-16">
-                <button id="backFromDetailBtn" class="text-black hover:text-gray-600 transition-colors duration-200 focus:outline-none">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                    </svg>
-                </button>
-                <span class="text-xl font-medium text-black" style="font-family: 'Poppins', sans-serif;">Your Magazine</span>
-                <button id="detailCartBtn" class="relative text-black hover:text-gray-600 transition-colors duration-200 focus:outline-none">
-                    <img src="https://img.icons8.com/?size=100&id=22167&format=png&color=000000" alt="Cart Icon" class="h-6 w-6">
-                    <span id="detailCartBadge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
-                </button>
-            </div>
-        </header>
-    
-        <!-- Magazine Detail Content -->
-        <div class="bg-white">
-             <!-- Image Swiper Section -->
-            <div class="bg-gray-100 py-4">
-                <div id="imageSwiper" class="flex overflow-x-auto snap-x snap-mandatory">
-                    <!-- Images will be inserted here by JS -->
-                </div>
-                <div id="swiperDots" class="flex justify-center items-center pt-4 space-x-2">
-                    <!-- Dots will be inserted here by JS -->
-                </div>
-            </div>
-
-             <div class="container mx-auto px-4 sm:px-8 lg:px-16 py-8">
-                <div class="grid grid-cols-1">
-                    <!-- Details Column -->
+                <div class="space-y-4">
                     <div>
-                        <div class="flex justify-between items-start">
-                             <h1 id="detailMagazineName" class="text-xl md:text-2xl font-bold text-gray-900" style="font-family: 'Poppins', sans-serif;"></h1>
-                             <button id="likeBtn" class="like-btn flex-shrink-0 p-2 ml-4 transform -translate-y-2">
-                                 <svg class="w-8 h-8 text-black" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 016.364 0L12 7.636l1.318-1.318a4.5 4.5 0 116.364 6.364L12 20.364l-7.682-7.682a4.5 4.5 0 010-6.364z"></path></svg>
-                             </button>
-                        </div>
-                        <p class="text-xl md:text-2xl text-gray-800 -mt-4">Rs 1600</p>
-
-                        <!-- Variations -->
-                        <div class="mt-6">
-                             <h3 class="text-sm font-medium text-gray-900">Variation</h3>
-                             <div class="mt-2">
-                                 <button class="px-4 py-2 bg-transparent text-black text-sm font-semibold border-2 border-black focus:outline-none hover:bg-black hover:text-white transition-colors">Standard Cover</button>
-                             </div>
-                        </div>
-
-                        <!-- Quantity & Add to Cart -->
-                        <div class="mt-8">
-                            <div class="flex items-center space-x-4">
-                                <label for="quantityInput" class="text-sm font-medium text-gray-900">Quantity:</label>
-                                <div class="flex items-center border border-gray-300 rounded-md">
-                                    <button id="quantityMinusBtn" class="px-3 py-1 text-lg font-semibold text-gray-600 hover:bg-gray-100 rounded-l-md">-</button>
-                                    <input type="text" id="quantityInput" value="1" class="w-12 text-center border-l border-r border-gray-300 focus:outline-none">
-                                    <button id="quantityPlusBtn" class="px-3 py-1 text-lg font-semibold text-gray-600 hover:bg-gray-100 rounded-r-md">+</button>
-                                </div>
-                            </div>
-                            <div class="mt-4">
-                                <button id="addToCartBtn" class="w-full bg-transparent text-black font-bold py-3 px-4 border-2 border-black flex items-center justify-center hover:bg-black hover:text-white transition-colors text-base">
-                                    <img src="https://img.icons8.com/?size=100&id=TdZUZUq3XNh6&format=png&color=000000" class="w-6 h-6 mr-2 filter hover:invert">
-                                    Add to Cart
-                                </button>
-                            </div>
-                        </div>
-                        
-                        <!-- Full-width props image -->
-                        <div class="py-8 bg-white">
-                            <a href="#">
-                                <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/magprops.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL21hZ3Byb3BzLnBuZyIsImlhdCI6MTc1ODExODE3NSwiZXhwIjoxNzg5NjU0MTc1fQ.__LWDkKQWEmGn0bnTcHQOfUgpMUgNrHLnq78Y_ZVisU" alt="Magazine Properties" class="w-full h-auto object-cover">
-                            </a>
-                        </div>
-
-                         <!-- Accordion for other details -->
-                        <div class="mt-2 space-y-2">
-                            <!-- Description Accordion Item -->
-                            <div class="border-t border-b border-gray-200">
-                                <button class="accordion-header w-full flex justify-between items-center py-4 text-left font-semibold">
-                                    <span>Description</span>
-                                    <svg class="chevron h-5 w-5 transition-transform transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </button>
-                                <div class="accordion-content">
-                                    <div class="py-4 px-1">
-                                        <p class="text-gray-600 text-sm leading-relaxed">
-                                            Dive into a world of captivating stories, stunning photography, and thought-provoking articles. This issue explores the intersection of art and culture, featuring exclusive interviews with pioneering artists and insightful essays on modern creativity. A must-read for the curious and inspired.
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                             <!-- Ratings and Reviews Accordion Item -->
-                            <div class="border-b border-gray-200">
-                                <button class="accordion-header w-full flex justify-between items-center py-4 text-left font-semibold">
-                                    <span>Ratings & Reviews</span>
-                                    <svg class="chevron h-5 w-5 transition-transform transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                    </svg>
-                                </button>
-                                <div class="accordion-content">
-                                     <div class="py-4 px-1 flex flex-col items-start">
-                                         <div class="flex items-center">
-                                             <p class="text-2xl font-bold text-gray-800 mr-2">4.2</p>
-                                             <div class="flex items-center">
-                                                 <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                                                 <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                                                 <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                                                 <svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                                                 <svg class="w-5 h-5 text-gray-300" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
-                                             </div>
-                                         </div>
-                                         <p class="text-sm text-gray-500 mt-1">Based on 32 reviews</p>
-                                     </div>
-                                </div>
-                            </div>
-                            <!-- Specifications Accordion Item -->
-                            <div class="border-b border-gray-200">
-                                <button class="accordion-header w-full flex justify-between items-center py-4 text-left font-semibold">
-                                    <span>Specifications</span>
-                                     <svg class="chevron h-5 w-5 transition-transform transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                         <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                     </svg>
-                                </button>
-                                <div class="accordion-content">
-                                    <div class="py-4 px-1">
-                                       <table class="w-full text-sm">
-                                             <tbody>
-                                                 <tr class="border-b border-gray-200">
-                                                     <td class="py-2 font-medium text-gray-500">Publisher</td>
-                                                     <td class="py-2 text-gray-800 text-left">Magzora Press</td>
-                                                 </tr>
-                                                 <tr class="border-b border-gray-200">
-                                                     <td class="py-2 font-medium text-gray-500">Language</td>
-                                                     <td class="py-2 text-gray-800 text-left">English</td>
-                                                 </tr>
-                                                 <tr>
-                                                     <td class="py-2 font-medium text-gray-500">Pages</td>
-                                                     <td class="py-2 text-gray-800 text-left">120</td>
-                                                 </tr>
-                                             </tbody>
-                                       </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
+                        <label for="rating-slider" class="block text-sm font-medium text-gray-700">Rating: <span id="rating-value">3.0</span>/5</label>
+                        <input id="rating-slider" type="range" min="1" max="5" value="3" step="0.1" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer">
                     </div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Full-width spec image -->
-        <div class="py-8 bg-white">
-            <a href="#">
-                <img src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/magspecs.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL21hZ3NwZWNzLnBuZyIsImlhdCI6MTc1ODEwODcwNCwiZXhwIjoxNzg5NjQ0NzA0fQ.eOjR-ycVihfqejRezOe-yDusB396sSO4RpPiXshEv58" alt="Magazine Specifications Details" class="w-full h-auto object-cover">
-            </a>
-        </div>
-
-        <!-- You Might Also Like Section -->
-        <div class="bg-gray-50 py-16">
-            <div class="container mx-auto px-4 sm:px-8 lg:px-16">
-                 <h2 class="text-2xl font-bold text-center text-gray-900 mb-8" style="font-family: 'Poppins', sans-serif;">You Might Also Like</h2>
-                 <div id="relatedProductsGrid" class="grid grid-cols-2 gap-4 max-w-4xl mx-auto">
-                     <!-- Related items will be loaded here -->
-                 </div>
-            </div>
-        </div>
-    </div>
-    
-    <!-- OVERLAYS AND FULL-SCREEN PAGES -->
-    <!-- Confirm Product Overlay -->
-    <div id="confirmProductOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-end z-40 hidden">
-        <div id="confirmProductContainer" class="bg-white w-full max-w-2xl mx-4 transform translate-y-full transition-transform duration-300 ease-in-out p-6 rounded-t-2xl">
-            <div id="confirmProductContent" class="space-y-4">
-                <!-- Content will be rendered by JS -->
-            </div>
-        </div>
-    </div>
-
-    <!-- *** REDESIGNED *** Shipping Details Page -->
-    <div id="shippingDetailsPage" class="fixed inset-0 bg-gray-50 z-50 hidden overflow-y-auto page-transition">
-        <!-- Header -->
-        <header class="bg-white shadow-sm sticky top-0 z-10">
-            <div class="container mx-auto flex items-center justify-between p-4 border-b">
-                <button id="backFromShippingBtn" class="text-gray-600 hover:text-black transition-colors">
-                    <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" /></svg>
-                </button>
-                <h1 class="text-xl font-semibold text-gray-800" style="font-family: 'Poppins', sans-serif;">Secure Checkout</h1>
-                <div class="w-6"> <!-- Spacer --> </div>
-            </div>
-        </header>
-
-        <!-- Main Content -->
-        <div class="container mx-auto p-4 md:p-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-16">
-                <!-- Left Column: Form & Details -->
-                <div class="lg:col-span-1">
-                    <div class="bg-white p-6 md:p-8 rounded-xl shadow-md">
-                        <!-- Shipping Info -->
-                        <div class="mb-8">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4" style="font-family: 'Poppins', sans-serif;">Shipping Information</h2>
-                            <form id="shippingForm" class="space-y-6">
-                                <div class="form-input-group">
-                                    <input type="text" id="fullName" class="form-input w-full p-3 border border-gray-300 rounded-md focus:outline-none" placeholder=" " required>
-                                    <label for="fullName" class="form-label">Full Name</label>
-                                </div>
-                                <div class="form-input-group">
-                                    <input type="email" id="email" class="form-input w-full p-3 border border-gray-300 rounded-md focus:outline-none" placeholder=" " required>
-                                    <label for="email" class="form-label">Email Address</label>
-                                </div>
-                                <div class="form-input-group">
-                                    <input type="tel" id="phone" class="form-input w-full p-3 border border-gray-300 rounded-md focus:outline-none" placeholder=" " required>
-                                    <label for="phone" class="form-label">Phone Number</label>
-                                </div>
-                                <div class="form-input-group">
-                                    <input type="text" id="city" class="form-input w-full p-3 border border-gray-300 rounded-md focus:outline-none" placeholder=" " required>
-                                    <label for="city" class="form-label">Residential City</label>
-                                </div>
-                                <div class="form-input-group">
-                                    <textarea id="address" rows="3" class="form-input w-full p-3 border border-gray-300 rounded-md focus:outline-none" placeholder=" " required></textarea>
-                                    <label for="address" class="form-label">Home Address</label>
-                                </div>
-                            </form>
-                        </div>
-                        
-                        <!-- Payment Method -->
-                        <div class="pt-8 mt-8 border-t border-gray-200">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4" style="font-family: 'Poppins', sans-serif;">Payment Method</h2>
-                             <div class="bg-pink-50 border-2 border-dashed border-pink-200 rounded-xl p-5 text-gray-700 space-y-3">
-                                <div class="flex items-center">
-                                    <img src="https://img.icons8.com/?size=100&id=aR5x0s0Mcrp8&format=png&color=000000" class="w-8 h-8 mr-3">
-                                    <p class="font-bold text-lg text-pink-800">Jazzcash Transfer</p>
-                                </div>
-                                <p class="text-sm">Please transfer the total amount to the account below and upload a screenshot of the receipt.</p>
-                                <div class="flex items-center justify-between bg-white p-3 rounded-lg border">
-                                    <div class="text-sm">
-                                        <p class="font-semibold">Sajid Farooq</p>
-                                        <p id="accountNumber" class="font-mono text-gray-600">0300 9683436</p>
-                                    </div>
-                                    <button id="copyAccountBtn" class="bg-gray-100 hover:bg-gray-200 text-gray-600 text-xs font-bold py-2 px-3 rounded-md transition-transform duration-200 active:scale-95">COPY</button>
-                                </div>
-                                <div class="mt-4">
-                                     <label for="paymentScreenshot" class="text-sm font-medium text-gray-700">Upload Payment Screenshot</label>
-                                     <input type="file" id="paymentScreenshot" accept="image/*" class="mt-1 w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-pink-100 file:text-pink-700 hover:file:bg-pink-200" required>
-                                </div>
-                            </div>
-                            <p class="text-xs text-gray-500 italic text-center pt-4">We don't offer Cash on Delivery (COD) for now due to security reasons.</p>
-                        </div>
-
-                        <!-- FAQ Section -->
-                        <div class="mt-8 pt-8 border-t border-gray-200">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4" style="font-family: 'Poppins', sans-serif;">Frequently Asked Questions</h2>
-                            <div class="space-y-2">
-                                <div class="border-b border-gray-200">
-                                    <button class="accordion-header w-full flex justify-between items-center py-4 text-left font-semibold text-gray-700 hover:text-black transition-colors">
-                                        <span>When will I get my order?</span>
-                                        <svg class="chevron h-5 w-5 transition-transform transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                        </svg>
-                                    </button>
-                                    <div class="accordion-content">
-                                        <div class="pt-2 pb-4 px-1">
-                                            <p class="text-gray-600 text-sm leading-relaxed">
-                                                You can expect your order to arrive within an estimated 7 business days after your payment is confirmed.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="border-b border-gray-200">
-                                    <button class="accordion-header w-full flex justify-between items-center py-4 text-left font-semibold text-gray-700 hover:text-black transition-colors">
-                                        <span>How do I track my order?</span>
-                                        <svg class="chevron h-5 w-5 transition-transform transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                             <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                        </svg>
-                                    </button>
-                                    <div class="accordion-content">
-                                        <div class="pt-2 pb-4 px-1">
-                                            <p class="text-gray-600 text-sm leading-relaxed">
-                                                Once your order is shipped, we will send you a tracking number via email. You can use this number to track your package with our courier partner.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="border-b border-gray-200">
-                                     <button class="accordion-header w-full flex justify-between items-center py-4 text-left font-semibold text-gray-700 hover:text-black transition-colors">
-                                         <span>What is your return policy?</span>
-                                         <svg class="chevron h-5 w-5 transition-transform transform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                             <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                         </svg>
-                                     </button>
-                                     <div class="accordion-content">
-                                         <div class="pt-2 pb-4 px-1">
-                                             <p class="text-gray-600 text-sm leading-relaxed">
-                                                We currently do not accept returns or exchanges. However, if your product arrives damaged, please contact our customer support with photos within 48 hours of delivery.
-                                             </p>
-                                         </div>
-                                     </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div>
+                        <label for="reviewer-name" class="block text-sm font-medium text-gray-700">Name</label>
+                        <input type="text" id="reviewer-name" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-brand-purple focus:border-brand-purple text-base">
                     </div>
-                </div>
-                
-                <!-- Right Column: Order Summary -->
-                <div class="lg:col-span-1 mt-8 lg:mt-0">
-                    <div class="lg:sticky lg:top-24">
-                        <div class="bg-white p-6 md:p-8 rounded-xl shadow-md">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-6 border-b pb-4" style="font-family: 'Poppins', sans-serif;">Order Summary</h2>
-                            <div id="shippingCartSummary" class="max-h-72 overflow-y-auto pr-2">
-                                <!-- Summary content will be injected here -->
-                            </div>
-                            <div class="mt-6">
-                                <button id="confirmOrderBtn" class="w-full bg-black text-white font-bold py-3 px-4 rounded-lg hover:bg-gray-800 transition-all duration-300 transform hover:scale-105 flex items-center justify-center h-12">
-                                    <span class="btn-text">Confirm Order</span>
-                                    <span class="spinner hidden"></span>
-                                </button>
-                            </div>
-                        </div>
+                    <div>
+                        <label for="review-text" class="block text-sm font-medium text-gray-700">Review</label>
+                        <textarea id="review-text" rows="3" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-brand-purple focus:border-brand-purple text-base"></textarea>
                     </div>
+                    <button id="submit-review-btn" class="w-full bg-black text-white font-bold py-2 px-4 rounded-md hover:bg-gray-800 transition-colors">Add Review</button>
                 </div>
             </div>
-        </div>
-    </div>
-    
-    <!-- Order Confirmed Overlay -->
-    <div id="orderConfirmedOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 hidden">
-        <div class="bg-white p-8 rounded-lg text-center shadow-lg w-11/12 max-w-sm">
-            <svg class="w-16 h-16 text-green-500 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            <p class="text-lg font-semibold">Your Order Is Placed.</p>
-            <p id="confirmedOrderId" class="text-sm font-mono bg-gray-100 p-2 rounded-md my-3"></p>
-            <p class="text-sm text-gray-600 mt-2">You will be notified when your order gets confirmed. Confirmed orders should take approximately 7 days to deliver.</p>
-            <button id="trackOrderBtn" class="mt-6 w-full bg-black text-white font-bold py-2 px-4 rounded-md hover:bg-gray-800 transition-colors">Track Order</button>
-        </div>
-    </div>
-    
-    <!-- Order Tracker Overlay -->
-    <div id="orderTrackerOverlay" class="fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 hidden">
-        <div class="bg-white p-8 rounded-lg shadow-lg w-11/12 max-w-sm">
-            <div class="flex justify-between items-center mb-4">
-                <h2 class="text-xl font-bold">Magzora Order Tracker</h2>
-                <button id="closeTrackerBtn" class="text-gray-500 hover:text-gray-800">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                </button>
-            </div>
-            <div class="space-y-4">
-                <div>
-                    <label for="orderIdInput" class="text-sm font-medium text-gray-700">Enter your Order ID</label>
-                    <input type="number" id="orderIdInput" placeholder="e.g., 12345678" class="mt-1 w-full p-3 border border-gray-300 rounded-md focus:ring-2 focus:ring-pink-300 focus:border-transparent">
-                </div>
-                <button id="checkOrderStatusBtn" class="w-full bg-black text-white font-bold py-3 px-4 rounded-md hover:bg-gray-800 transition-colors">Check Status</button>
-                <div id="orderStatusResult" class="mt-4 text-center text-sm h-12"></div>
+            <div id="review-feedback" class="hidden text-center">
+                <!-- Loading or success message will be shown here -->
             </div>
         </div>
-    </div>
-
-    <!-- NEW: Toast Notification -->
-    <div id="toast-notification" class="bg-gray-800 text-white text-sm font-semibold py-2 px-4 rounded-full shadow-lg">
-        <span id="toast-message"></span>
     </div>
 
 
     <script type="module">
+        // Initialize Supabase client
         const supabaseUrl = 'https://fptwwowwzmourfkffibm.supabase.co';
         const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZwdHd3b3d3em1vdXJma2ZmaWJtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY4MTgyMDQsImV4cCI6MjA3MjM5NDIwNH0.W-yv4_K_MuSy57-ybhLsJwSAvnF0YBfaEFe_-eOr2nA';
         const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
 
-        // Page elements
-        const mainPage = document.getElementById('mainPage');
-        const shopPage = document.getElementById('shopPage');
-        const magazineDetailPage = document.getElementById('magazineDetailPage');
-        const shippingDetailsPage = document.getElementById('shippingDetailsPage');
+        const girlImages = [
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Girl1.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0dpcmwxLnBuZyIsImlhdCI6MTc1OTIxOTE4OSwiZXhwIjoxNzkwNzU1MTg5fQ.5LQ7ezTQWs6AqMQ4H6mc3PDeA9dveHlXPE0Mf4U1tuo',
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Girl2.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0dpcmwyLnBuZyIsImlhdCI6MTc1OTIxOTIxMiwiZXhwIjoxNzkwNzU1MjEyfQ.05wPFw3yLxCLIwohgBWtJ1EAQlGewJuYVmxK9a2CE0M',
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Girl3.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0dpcmwzLnBuZyIsImlhdCI6MTc1OTIxOTIyMSwiZXhwIjoxNzkwNzU1MjIxfQ.C7aVbS7XtDAcQvFs6bJozISMQD4C-ShwR4ltUez0h3g',
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Girl4.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0dpcmw0LnBuZyIsImlhdCI6MTc1OTIxOTIzMSwiZXhwIjoxNzkwNzU1MjMxfQ.TcYmmHWNQGxlVZlSXV21v4yssX5OykH7hx-XzxF4EmQ',
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Girl5.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0dpcmw1LnBuZyIsImlhdCI6MTc1OTIxOTI0NCwiZXhwIjoxNzkwNzU1MjQ0fQ.BJpxkUpo7yS6zEkOD6iAv93CwLAwXtSLs4PF5CGdFno'
+        ];
+        const boyImages = [
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Boy1.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0JveTEucG5nIiwiaWF0IjoxNzU5MjMyNDQ2LCJleHAiOjE3OTA3Njg0NDZ9.JsP-5bb5B4wzNXItRFnmbRI7vJP0e5w3EaCSo8dzpzU',
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Boy2.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0JveTIucG5nIiwiaWF0IjoxNzU5MjMyNDYxLCJleHAiOjE3OTA3Njg0NjF9.ZKwIlT05uLaptaIPo20x6KXQOoDnq3zpNssUcly1Y_A',
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Boy3.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0JveTMucG5nIiwiaWF0IjoxNzU5MjMyNDcxLCJleHAiOjE3OTA3Njg0NzF9.GffWWkt1ovt1wMYvSvNtym1c9u8rwD3NnMdBRA9K24w',
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Boy4.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0JveTQucG5nIiwiaWF0IjoxNzU5MjMyNTAxLCJleHAiOjE3OTA3Njg1MDF9.CyeeDHUp1YzGz4qFXplPlwJh-zL2zBITDVrlsNQPn2g',
+            'https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/Boy5.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL0JveTUucG5nIiwiaWF0IjoxNzU5MjMyNTEwLCJleHAiOjE3OTA3Njg1MTB9.71vT-5qXA6Qerge413Td-ARiajStxTu3Ag5TnJNp3K0'
+        ];
 
-        // Buttons
-        const shopNowBtn = document.getElementById('shopNowBtn');
-        const backToMainBtn = document.getElementById('backToMainBtn');
-        const backFromDetailBtn = document.getElementById('backFromDetailBtn');
-        const backFromShippingBtn = document.getElementById('backFromShippingBtn');
-        const confirmOrderBtn = document.getElementById('confirmOrderBtn');
-        const trackOrderBtn = document.getElementById('trackOrderBtn');
-        const checkOrderStatusBtn = document.getElementById('checkOrderStatusBtn');
-        const closeTrackerBtn = document.getElementById('closeTrackerBtn');
-        const footerTrackOrderBtn = document.getElementById('footerTrackOrderBtn');
-        const copyAccountBtn = document.getElementById('copyAccountBtn'); // New button
 
-        // Overlays
-        const confirmProductOverlay = document.getElementById('confirmProductOverlay');
-        const confirmProductContainer = document.getElementById('confirmProductContainer');
-        const orderConfirmedOverlay = document.getElementById('orderConfirmedOverlay');
-        const orderTrackerOverlay = document.getElementById('orderTrackerOverlay');
-
-        // Other elements
-        const searchInput = document.getElementById('searchInput');
-        const detailMagazineName = document.getElementById('detailMagazineName');
-        const likeBtn = document.getElementById('likeBtn');
-        const quantityMinusBtn = document.getElementById('quantityMinusBtn');
-        const quantityPlusBtn = document.getElementById('quantityPlusBtn');
-        const quantityInput = document.getElementById('quantityInput');
-        const addToCartBtn = document.getElementById('addToCartBtn');
-        const confirmProductContent = document.getElementById('confirmProductContent');
-        const orderIdInput = document.getElementById('orderIdInput');
-        const orderStatusResult = document.getElementById('orderStatusResult');
-        const confirmedOrderId = document.getElementById('confirmedOrderId');
-
-        
-        let allMagazines = [];
-        let previousPage = null;
-        let cart = [];
-        let currentMagazine = {};
-        let lastPlacedOrderId = null;
-        const MAGAZINE_PRICE = 1600;
-        const SHIPPING_COST = 200;
-
-        // --- NEW: Toast Notification Function ---
-        function showToast(message) {
-            const toast = document.getElementById('toast-notification');
-            const toastMessage = document.getElementById('toast-message');
-            toastMessage.textContent = message;
-            toast.classList.add('show');
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 3000);
-        }
-
-        // Function to create a product card
-        function createProductCard(magazine) {
-            const safeName = magazine.Name.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        function createMagazineCard(magazine) {
+            const coverImage = magazine['Cover Page'] || 'https://placehold.co/400x600/e0e0e0/333?text=No+Image';
             return `
-                <div class="bg-white border border-black cursor-pointer product-card" 
-                     data-name="${safeName}" 
-                     data-image="${magazine['Cover Page'] || 'https://placehold.co/1024x1536/eeeeee/cccccc?text=Magazine'}">
-                    <img src="${magazine['Cover Page'] || 'https://placehold.co/1024x1536/eeeeee/cccccc?text=Magazine'}" alt="Product Image" class="w-full h-auto object-cover pointer-events-none">
-                    <div class="text-center pointer-events-none">
-                        <h3 class="font-semibold text-black text-xs py-3" style="font-family: 'Poppins', sans-serif;">${magazine.Name} Magazine</h3>
-                        <div class="bg-black text-white py-2 mx-2 mb-2">
-                            <p class="text-sm font-medium">Rs ${MAGAZINE_PRICE}</p>
+                <div class="bg-white border border-black cursor-pointer">
+                    <img src="${coverImage}" alt="Cover of ${magazine.Name}" class="w-full h-auto object-cover">
+                    <div class="text-center p-2">
+                        <h3 class="magazine-title font-semibold text-black text-xs py-2 whitespace-nowrap overflow-hidden" 
+                            style="font-family: 'Poppins', sans-serif;">
+                            ${magazine.Name} Magazine
+                        </h3>
+                        <div class="bg-black text-white py-2 mt-1">
+                            <p class="text-sm font-medium">Rs 1600</p>
                         </div>
                     </div>
                 </div>
             `;
         }
-        
-        // Function to populate and show the magazine detail page
-        function showMagazineDetails(name, imageUrl) {
-            currentMagazine = { name, image: imageUrl, price: MAGAZINE_PRICE };
-            detailMagazineName.textContent = `${name} Magazine`;
-            
-            const imageSwiper = document.getElementById('imageSwiper');
-            const swiperDots = document.getElementById('swiperDots');
-            imageSwiper.innerHTML = '';
-            swiperDots.innerHTML = '';
-            const imageCount = 4;
-
-            for (let i = 0; i < imageCount; i++) {
-                const slide = document.createElement('div');
-                slide.className = 'w-full h-96 flex-shrink-0 snap-center flex items-center justify-center p-4';
-                const img = document.createElement('img');
-                img.src = imageUrl;
-                img.alt = `${name} Magazine Image ${i + 1}`;
-                img.className = 'h-full max-h-[90%] w-auto object-contain shadow-[0_0_25px_8px_rgba(0,0,0,0.15)]';
-                slide.appendChild(img);
-                imageSwiper.appendChild(slide);
-
-                const dot = document.createElement('button');
-                dot.className = 'w-2 h-2 rounded-full transition-colors duration-300';
-                dot.classList.add(i === 0 ? 'bg-black' : 'bg-gray-400');
-                swiperDots.appendChild(dot);
-            }
+       
+        function isOverflowing(element) {
+            return element.scrollWidth > element.clientWidth;
         }
 
-        function displayProducts(products, containerId) {
-            const container = document.getElementById(containerId);
-            container.innerHTML = '';
-            if (!products || products.length === 0) {
-                container.innerHTML = '<p class="col-span-full text-center text-gray-500">No magazines found.</p>';
-                return;
-            }
-            products.forEach(magazine => {
-                container.innerHTML += createProductCard(magazine);
-            });
-        }
-        
-        function updateCartBadge() {
-            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-            const badges = document.querySelectorAll('#mainCartBadge, #shopCartBadge, #detailCartBadge');
-            if (totalItems > 0) {
-                badges.forEach(badge => {
-                    badge.textContent = totalItems;
-                    badge.classList.remove('hidden');
-                });
-            } else {
-                badges.forEach(badge => badge.classList.add('hidden'));
-            }
-        }
-        
-        function showOverlay(overlay, container) {
-            overlay.classList.remove('hidden');
-            setTimeout(() => container.classList.remove('translate-y-full'), 10);
-        }
-
-        function hideOverlay(overlay, container) {
-            container.classList.add('translate-y-full');
-            setTimeout(() => overlay.classList.add('hidden'), 300);
-        }
-        
-        function renderShippingPageSummary() {
-            const summaryContainer = document.getElementById('shippingCartSummary');
-            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-            const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-            const shipping = totalItems >= 2 ? 0 : SHIPPING_COST;
-            const total = subtotal + shipping;
-            
-            let itemsHtml = cart.map(item => `
-                <div class="flex items-center justify-between py-3 border-b last:border-b-0">
-                    <div class="flex items-center">
-                        <img src="${item.image}" alt="${item.name}" class="w-16 h-20 object-cover mr-4 rounded-md">
-                        <div>
-                            <p class="font-semibold text-sm">${item.name} Magazine</p>
-                            <p class="text-xs text-gray-500">Qty: ${item.quantity}</p>
-                        </div>
-                    </div>
-                    <p class="font-semibold text-sm">Rs ${item.price * item.quantity}</p>
-                </div>
-            `).join('');
-
-             summaryContainer.innerHTML = `
-                <div class="space-y-2">
-                    ${itemsHtml}
-                </div>
-                <div class="mt-6 border-t pt-4 space-y-2">
-                    <div class="flex justify-between text-sm">
-                        <p class="text-gray-600">Subtotal:</p>
-                        <p class="font-medium">Rs ${subtotal}</p>
-                    </div>
-                    <div class="flex justify-between text-sm">
-                        <p class="text-gray-600">Shipping:</p>
-                        <p class="font-medium">${shipping === 0 ? 'Free' : `Rs ${shipping}`}</p>
-                    </div>
-                    <div class="flex justify-between font-bold text-base border-t pt-2 mt-2">
-                        <p>Total:</p>
-                        <p>Rs ${total}</p>
-                    </div>
-                </div>
-            `;
-        }
-
-        function renderCartOverlay() {
-            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-            
-            let contentHtml = `
-                <div class="flex justify-between items-center mb-4">
-                    <h2 class="text-xl font-bold">Your Cart</h2>
-                    <button id="closeCartOverlayBtn" class="text-gray-500 hover:text-gray-800">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
-                    </button>
-                </div>
-                <hr class="mb-4">
-            `;
-
-            if (cart.length === 0) {
-                contentHtml += `
-                    <p class="text-center text-gray-600 py-8">There are no products in your cart.</p>
-                    <div class="mt-6">
-                        <button id="continueShoppingEmptyBtn" class="w-full bg-black text-white font-bold py-3 px-4 rounded-md hover:bg-gray-800 transition-colors">Start Shopping</button>
-                    </div>
-                `;
-            } else {
-                const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                const shipping = totalItems >= 2 ? 0 : SHIPPING_COST;
-                const total = subtotal + shipping;
-
-                let itemsHtml = cart.map(item => `
-                    <div class="flex items-center justify-between py-4 border-b">
-                        <div class="flex items-center flex-grow">
-                            <img src="${item.image}" alt="${item.name}" class="w-16 h-20 object-cover mr-4 rounded-md">
-                            <div class="flex-grow">
-                                <p class="font-semibold text-sm">${item.name} Magazine</p>
-                                <p class="text-xs text-gray-500">Rs ${item.price}</p>
-                                <div class="flex items-center border border-gray-200 rounded-md mt-2 w-max">
-                                    <button class="cart-quantity-btn px-2 py-1 text-xs font-bold" data-name="${item.name}" data-action="minus">-</button>
-                                    <span class="px-3 text-sm">${item.quantity}</span>
-                                    <button class="cart-quantity-btn px-2 py-1 text-xs font-bold" data-name="${item.name}" data-action="plus">+</button>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="flex flex-col items-end ml-4">
-                             <button class="remove-item-btn mb-2 text-gray-400 hover:text-red-500" data-name="${item.name}">
-                                 <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                             </button>
-                            <p class="font-semibold text-sm">Rs ${item.price * item.quantity}</p>
-                        </div>
-                    </div>
-                `).join('');
-
-                contentHtml += `
-                    <div class="cart-items-container max-h-64 overflow-y-auto pr-2">${itemsHtml}</div>
-                    <div class="mt-6 border-t pt-4 space-y-2">
-                         <div class="flex justify-between text-sm">
-                             <p class="text-gray-600">Subtotal (${totalItems} items):</p>
-                             <p>Rs ${subtotal}</p>
-                         </div>
-                        <div class="flex justify-between text-sm">
-                            <p class="text-gray-600">Shipping:</p>
-                            <p>${shipping === 0 ? 'Free (2+ items)' : `Rs ${shipping}`}</p>
-                        </div>
-                        <div class="flex justify-between font-bold text-lg border-t pt-2 mt-2">
-                            <p>Total:</p>
-                            <p>Rs ${total}</p>
-                        </div>
-                    </div>
-                    <div class="mt-6 space-y-3">
-                        <button id="buyNowBtn" class="w-full bg-black text-white font-bold py-3 px-4 rounded-md hover:bg-gray-800 transition-colors">Proceed to Checkout</button>
-                        <button id="continueShoppingBtn" class="w-full bg-transparent text-gray-600 font-semibold py-2 px-4 rounded-md hover:bg-gray-100 transition-colors text-sm">Continue Shopping</button>
-                    </div>
-                `;
-            }
-            confirmProductContent.innerHTML = contentHtml;
-        }
-
-        function openCartOverlay() {
-            renderCartOverlay();
-            showOverlay(confirmProductOverlay, confirmProductContainer);
-        }
-
-        // --- Event Listeners ---
-        
-        shopNowBtn.addEventListener('click', async () => {
-            mainPage.classList.add('hidden');
-            shopPage.classList.remove('hidden');
-            window.scrollTo(0, 0);
-
-            if (allMagazines.length === 0) {
-                let { data: magazines, error } = await supabase.from('Web Data').select('Name, "Cover Page"').order('Name', { ascending: true });
-                if (error) { console.error('Error fetching all data:', error); return; }
-                allMagazines = magazines || [];
-            }
-            displayProducts(allMagazines, 'shopProductGrid');
-        });
-        
-        backToMainBtn.addEventListener('click', () => {
-            shopPage.classList.add('hidden');
-            mainPage.classList.remove('hidden');
-            searchInput.value = '';
-            window.scrollTo(0, 0);
-        });
-
-        backFromDetailBtn.addEventListener('click', () => {
-            magazineDetailPage.classList.add('hidden');
-            if (previousPage) document.getElementById(previousPage).classList.remove('hidden');
-            else mainPage.classList.remove('hidden');
-            window.scrollTo(0, 0);
-        });
-        
-        backFromShippingBtn.addEventListener('click', () => {
-            shippingDetailsPage.classList.remove('visible');
-            setTimeout(() => {
-                shippingDetailsPage.classList.add('hidden');
-                if (previousPage) document.getElementById(previousPage).classList.remove('hidden');
-                else mainPage.classList.remove('hidden');
-                window.scrollTo(0,0);
-            }, 400);
-        });
-
-        searchInput.addEventListener('input', (e) => {
-            const searchTerm = e.target.value.toLowerCase();
-            const filteredMagazines = allMagazines.filter(m => m.Name.toLowerCase().includes(searchTerm));
-            displayProducts(filteredMagazines, 'shopProductGrid');
-        });
-
-        likeBtn.addEventListener('click', () => {
-            likeBtn.classList.toggle('liked');
-        });
-
-        quantityPlusBtn.addEventListener('click', () => {
-            quantityInput.value = parseInt(quantityInput.value) + 1;
-        });
-
-        quantityMinusBtn.addEventListener('click', () => {
-            let currentVal = parseInt(quantityInput.value);
-            if (currentVal > 1) {
-                quantityInput.value = currentVal - 1;
-            }
-        });
-
-        addToCartBtn.addEventListener('click', () => {
-            const quantity = parseInt(quantityInput.value);
-            const existingItem = cart.find(item => item.name === currentMagazine.name);
-            if (existingItem) {
-                existingItem.quantity += quantity;
-            } else {
-                cart.push({ ...currentMagazine, quantity });
-            }
-            updateCartBadge();
-            openCartOverlay();
-        });
-        
-        copyAccountBtn.addEventListener('click', () => {
-            const accountNumber = document.getElementById('accountNumber').innerText;
-            const tempTextArea = document.createElement('textarea');
-            tempTextArea.value = accountNumber;
-            document.body.appendChild(tempTextArea);
-            tempTextArea.select();
-            document.execCommand('copy');
-            document.body.removeChild(tempTextArea);
-            showToast('Account number copied!');
-        });
-
-        confirmOrderBtn.addEventListener('click', async (e) => {
-            e.preventDefault();
-            const form = document.getElementById('shippingForm');
-            if (!form.checkValidity()) {
-                form.reportValidity();
-                return;
-            }
-
-            // Show spinner
-            const btnText = confirmOrderBtn.querySelector('.btn-text');
-            const spinner = confirmOrderBtn.querySelector('.spinner');
-            btnText.classList.add('hidden');
-            spinner.classList.remove('hidden');
-            confirmOrderBtn.disabled = true;
-
+        async function loadStaticMagazines(containerId, from, to) {
+            const gridContainer = document.querySelector(`#${containerId} .grid`);
+            if (!gridContainer) return;
+            gridContainer.innerHTML = '<p class="col-span-2 text-center text-gray-500">Loading...</p>';
             try {
-                const orderId = Math.floor(10000000 + Math.random() * 90000000);
-                lastPlacedOrderId = orderId;
-
-                const fullName = document.getElementById('fullName').value;
-                const email = document.getElementById('email').value;
-                const phone = parseInt(document.getElementById('phone').value, 10);
-                const city = document.getElementById('city').value;
-                const address = document.getElementById('address').value;
-
-                const magazinesOrdered = cart.map(item => `${item.quantity} ${item.name} Magazine`).join(' & ');
-                const subtotal = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-                const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
-                const shipping = totalItems >= 2 ? 0 : SHIPPING_COST;
-                const totalAmount = subtotal + shipping;
-
-                const orderData = {
-                    "Order ID": orderId,
-                    "Customer Name": fullName,
-                    "Magazines Ordered": magazinesOrdered,
-                    "Email Address": email,
-                    "Phone No": phone,
-                    "City": city,
-                    "Home Address": address,
-                    "Payment Verified": false,
-                    "Paid Amount": totalAmount,
-                    "Order Date": new Date().toLocaleDateString('en-CA'),
-                };
-
-                const { error: insertError } = await supabase.from('Orders Details').insert([orderData]);
-                if (insertError) throw insertError;
-
-                const paymentScreenshotFile = document.getElementById('paymentScreenshot').files[0];
-                if (paymentScreenshotFile) {
-                    const fileExt = paymentScreenshotFile.name.split('.').pop();
-                    const filePath = `payment_proofs/${orderId}.${fileExt}`;
-                    const { error: uploadError } = await supabase.storage.from('Website').upload(filePath, paymentScreenshotFile);
-                    if (uploadError) console.error('Error uploading payment screenshot:', uploadError);
+                const { data, error } = await supabase.from('Web Data').select('Name, "Cover Page"').range(from, to);
+                if (error) throw error;
+                if (data && data.length > 0) {
+                    gridContainer.innerHTML = data.map(createMagazineCard).join('');
+                    gridContainer.querySelectorAll('.magazine-title').forEach(el => {
+                        if (isOverflowing(el)) el.classList.add('truncate-fade');
+                    });
+                } else {
+                    gridContainer.innerHTML = '<p class="col-span-2 text-center text-gray-500">No magazines found.</p>';
                 }
-
-                shippingDetailsPage.classList.remove('visible');
-                setTimeout(() => shippingDetailsPage.classList.add('hidden'), 400);
-
-                cart = [];
-                updateCartBadge();
-                form.reset();
-                mainPage.classList.remove('hidden');
-                window.scrollTo(0, 0);
-                confirmedOrderId.textContent = `Your Order ID is: ${lastPlacedOrderId}`;
-                orderConfirmedOverlay.classList.remove('hidden');
-
             } catch (error) {
-                console.error('Error placing order:', error);
-                showToast('Failed to place order. Please try again.');
-            } finally {
-                // Hide spinner
-                btnText.classList.remove('hidden');
-                spinner.classList.add('hidden');
-                confirmOrderBtn.disabled = false;
+                console.error('Error loading magazines:', error);
+                gridContainer.innerHTML = '<p class="col-span-2 text-center text-red-500">Error loading magazines.</p>';
             }
-        });
-        
-        // Header cart clicks
-        ['mainCartBtn', 'shopCartBtn', 'detailCartBtn'].forEach(id => {
-            document.getElementById(id).addEventListener('click', openCartOverlay);
-        });
-        
-        confirmProductOverlay.addEventListener('click', (e) => {
-           if(e.target === confirmProductOverlay) {
-               hideOverlay(confirmProductOverlay, confirmProductContainer);
-           }
-        });
-        
-        confirmProductContent.addEventListener('click', e => {
-            const target = e.target.closest('button');
-            if (!target) return;
+        }
+       
+        function getAvatarUrl(gender) {
+            const images = (gender && gender.toLowerCase() === 'female') ? girlImages : boyImages;
+            return images[Math.floor(Math.random() * images.length)];
+        }
+       
+        // --- Carousel Logic ---
+        const reviewCarouselWrapper = document.getElementById('review-carousel-wrapper');
+        let reviews = [];
+        let currentReviewIndex = 0;
+        let reviewCarouselInterval;
 
-            if (target.id === 'closeCartOverlayBtn' || target.id === 'continueShoppingEmptyBtn' || target.id === 'continueShoppingBtn') {
-                hideOverlay(confirmProductOverlay, confirmProductContainer);
-            } else if (target.id === 'buyNowBtn') {
-                hideOverlay(confirmProductOverlay, confirmProductContainer);
-                renderShippingPageSummary();
-                mainPage.classList.add('hidden');
-                shopPage.classList.add('hidden');
-                magazineDetailPage.classList.add('hidden');
-                shippingDetailsPage.classList.remove('hidden');
-                setTimeout(() => shippingDetailsPage.classList.add('visible'), 10);
-                window.scrollTo(0, 0);
-            } else if (target.classList.contains('remove-item-btn')) {
-                const name = target.dataset.name;
-                cart = cart.filter(item => item.name !== name);
-                updateCartBadge();
-                renderCartOverlay();
-            } else if (target.classList.contains('cart-quantity-btn')) {
-                const name = target.dataset.name;
-                const action = target.dataset.action;
-                const item = cart.find(i => i.name === name);
-                if(item) {
-                    if (action === 'plus') {
-                        item.quantity++;
-                    } else if (action === 'minus' && item.quantity > 1) {
-                        item.quantity--;
+        function createReviewCard(review) {
+            const avatarUrl = getAvatarUrl(review.Gender);
+            const firstName = review.Name.split(' ')[0]; // Use only the first name
+            return `
+                <div class="review-card bg-white w-[264px] h-[121px] rounded-2xl review-card-shadow p-4 flex flex-col">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center min-w-0">
+                            <img src="${avatarUrl}" alt="Reviewer avatar" class="w-10 h-10 bg-gray-200 rounded-lg mr-3 object-cover flex-shrink-0">
+                            <span class="font-bold text-sm truncate">${firstName}</span>
+                        </div>
+                        <div class="flex items-center flex-shrink-0 ml-2">
+                            <span class="font-bold text-sm mr-1">${parseFloat(review.Rating).toFixed(1)}</span>
+                            <svg class="w-4 h-4 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path></svg>
+                        </div>
+                    </div>
+                    <p class="line-clamp-2 text-left text-sm mt-2 text-gray-700">
+                        ${review.Review}
+                    </p>
+                </div>
+            `;
+        }
+       
+        function updateReviewCarousel() {
+            const cards = reviewCarouselWrapper.querySelectorAll('.review-card');
+            if (cards.length === 0) return;
+            cards.forEach((card, i) => {
+                card.classList.remove('is-active', 'is-prev', 'is-next');
+                const total = cards.length;
+                const prevIndex = (currentReviewIndex - 1 + total) % total;
+                const nextIndex = (currentReviewIndex + 1) % total;
+                if (i === currentReviewIndex) card.classList.add('is-active');
+                else if (i === prevIndex) card.classList.add('is-prev');
+                else if (i === nextIndex) card.classList.add('is-next');
+            });
+        }
+       
+        async function loadReviews() {
+            reviewCarouselWrapper.innerHTML = '<p class="text-gray-500">Loading reviews...</p>';
+            clearInterval(reviewCarouselInterval);
+            try {
+                const { data, error } = await supabase.from('Main Reviews').select('Name, Review, Rating, Gender');
+                if (error) throw error;
+                reviews = data;
+                if (reviews && reviews.length > 0) {
+                    reviewCarouselWrapper.innerHTML = reviews.map(createReviewCard).join('');
+                    updateReviewCarousel();
+                    reviewCarouselInterval = setInterval(() => {
+                        currentReviewIndex = (currentReviewIndex + 1) % reviews.length;
+                        updateReviewCarousel();
+                    }, 5000);
+                } else {
+                    reviewCarouselWrapper.innerHTML = '<p class="text-gray-500 text-center mt-10">No Reviews Found.</p>';
+                }
+            } catch(e) {
+                console.error("Error loading reviews:", e);
+                reviewCarouselWrapper.innerHTML = '<p class="text-red-500 text-center mt-10">Could not load reviews.</p>';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- Shop Collection Carousel ---
+            const sliderContainer = document.getElementById('magazine-slider-container');
+            const prevBtn = document.getElementById('magazine-prev-btn');
+            const nextBtn = document.getElementById('magazine-next-btn');
+            const counterText = document.getElementById('magazine-counter');
+
+            let allMagazines = [];
+            let currentSlide = 0;
+            let totalSlides = 0;
+            const magazinesPerSlide = 2;
+            let totalMagazines = 0;
+
+            let touchStartX = 0;
+            let touchEndX = 0;
+
+            function createMagazineSlide(slideMagazines) {
+                const slide = document.createElement('div');
+                slide.className = 'w-full flex-shrink-0 grid grid-cols-2 gap-4 px-[43px]';
+                slide.innerHTML = slideMagazines.map(createMagazineCard).join('');
+                slide.querySelectorAll('.magazine-title').forEach(el => {
+                    if (isOverflowing(el)) el.classList.add('truncate-fade');
+                });
+                return slide;
+            }
+
+            async function initializeShopCarousel() {
+                sliderContainer.innerHTML = '<p class="w-full text-center text-gray-500 px-[43px]">Loading...</p>';
+                try {
+                    const { data, error, count } = await supabase.from('Web Data').select('Name, "Cover Page"', { count: 'exact' }).range(0, 11);
+                    if (error) throw error;
+                    
+                    allMagazines = data;
+                    totalMagazines = count || allMagazines.length;
+                    totalSlides = Math.ceil(allMagazines.length / magazinesPerSlide);
+                    sliderContainer.innerHTML = ''; 
+
+                    for (let i = 0; i < allMagazines.length; i += magazinesPerSlide) {
+                        const slideMagazines = allMagazines.slice(i, i + magazinesPerSlide);
+                        const slideElement = createMagazineSlide(slideMagazines);
+                        sliderContainer.appendChild(slideElement);
                     }
-                    updateCartBadge();
-                    renderCartOverlay();
+                    updateCarouselControls();
+
+                } catch (error) {
+                    console.error('Error loading shop collection:', error);
+                    sliderContainer.innerHTML = '<p class="w-full text-center text-red-500 px-[43px]">Error loading magazines.</p>';
                 }
             }
-        });
 
-        // Dynamic Header Logic
-        const mainHeader = document.getElementById('mainHeader');
-        const mainMenuBtn = document.getElementById('mainMenuBtn');
-        const mainLogo = document.getElementById('mainLogo');
-        const mainCartImg = document.getElementById('mainCartImg');
-        const whiteCartIcon = 'https://img.icons8.com/?size=100&id=22167&format=png&color=FFFFFF';
-        const blackCartIcon = 'https://img.icons8.com/?size=100&id=22167&format=png&color=000000';
-        const tagline = document.querySelector('#mainPage .marquee-container');
-        let taglineHeight = 0;
-
-        function handleHeaderStyles() {
-            if (!mainPage || mainPage.classList.contains('hidden')) return;
-            const scrollThreshold = tagline ? tagline.offsetHeight : 50;
-            if (window.scrollY > scrollThreshold) {
-                mainHeader.style.transform = 'translateY(0)';
-                mainHeader.classList.add('bg-white', 'shadow-md');
-                mainLogo.classList.remove('opacity-0');
-                mainMenuBtn.classList.remove('text-white');
-                mainMenuBtn.classList.add('text-black');
-                mainCartImg.src = blackCartIcon;
-            } else {
-                mainHeader.style.transform = `translateY(${taglineHeight}px)`;
-                mainHeader.classList.remove('bg-white', 'shadow-md');
-                mainLogo.classList.add('opacity-0');
-                mainMenuBtn.classList.add('text-white');
-                mainMenuBtn.classList.remove('text-black');
-                mainCartImg.src = whiteCartIcon;
+            function updateCarouselControls() {
+                sliderContainer.style.transform = `translateX(-${currentSlide * 100}%)`;
+                const endNumber = Math.min((currentSlide + 1) * magazinesPerSlide, totalMagazines);
+                counterText.textContent = `Showing ${String(endNumber).padStart(2, '0')} of ${totalMagazines} magazines:`;
+                prevBtn.disabled = currentSlide === 0;
+                nextBtn.disabled = currentSlide >= totalSlides - 1;
             }
-        }
 
-        function updateHeaderPosition() {
-             if (tagline) {
-                 taglineHeight = tagline.offsetHeight;
-                 handleHeaderStyles();
-             }
-        }
-        
-        window.addEventListener('scroll', handleHeaderStyles);
-        window.addEventListener('resize', updateHeaderPosition);
-
-        // --- Order Tracking Logic ---
-        trackOrderBtn.addEventListener('click', () => {
-            orderConfirmedOverlay.classList.add('hidden');
-            orderTrackerOverlay.classList.remove('hidden');
-            if(lastPlacedOrderId) {
-                orderIdInput.value = lastPlacedOrderId;
-            }
-            orderStatusResult.textContent = '';
-        });
-        
-        footerTrackOrderBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            orderTrackerOverlay.classList.remove('hidden');
-            orderIdInput.value = '';
-            orderStatusResult.textContent = '';
-        });
-
-        closeTrackerBtn.addEventListener('click', () => {
-            orderTrackerOverlay.classList.add('hidden');
-        });
-
-        checkOrderStatusBtn.addEventListener('click', async () => {
-            const orderId = parseInt(orderIdInput.value, 10);
-            orderStatusResult.innerHTML = ''; // Clear previous results
-
-            if (!orderId) {
-                orderStatusResult.innerHTML = `
-                    <div class="status-display bg-red-100 border border-red-300 text-red-800 text-sm font-semibold px-4 py-3 rounded-lg flex items-center justify-center">
-                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        <span>Please enter a valid Order ID.</span>
-                    </div>`;
-                return;
+            function handleSwipe() {
+                const swipeThreshold = 50; 
+                if (touchEndX < touchStartX - swipeThreshold) { // Swiped left
+                    if (currentSlide < totalSlides - 1) {
+                        currentSlide++;
+                        updateCarouselControls();
+                    }
+                }
+                if (touchEndX > touchStartX + swipeThreshold) { // Swiped right
+                    if (currentSlide > 0) {
+                        currentSlide--;
+                        updateCarouselControls();
+                    }
+                }
             }
             
-            checkOrderStatusBtn.disabled = true;
-            orderStatusResult.textContent = 'Checking...';
-            orderStatusResult.classList.remove('text-red-600', 'text-green-600');
-
-            try {
-                const { data, error } = await supabase
-                    .from('Orders Details')
-                    .select('status:Order Status')
-                    .eq('Order ID', orderId)
-                    .single();
-
-                console.log('Supabase response:', { data, error });
-
-                if (error) {
-                    if (error.code === 'PGRST116') {
-                        orderStatusResult.innerHTML = `
-                            <div class="status-display bg-red-100 border border-red-300 text-red-800 text-sm font-semibold px-4 py-3 rounded-lg flex items-center justify-center">
-                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                <span>Order ID not found.</span>
-                            </div>`;
-                    } else {
-                        throw error;
-                    }
-                } else if (data) {
-                    const statusText = data.status || 'Processing';
-                    orderStatusResult.innerHTML = `
-                        <div class="status-display bg-green-100 border border-green-300 text-green-800 text-sm font-semibold px-4 py-3 rounded-lg flex items-center justify-center">
-                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            <span>Status: ${statusText}</span>
-                        </div>`;
+            nextBtn.addEventListener('click', () => {
+                if (currentSlide < totalSlides - 1) {
+                    currentSlide++;
+                    updateCarouselControls();
                 }
+            });
 
-            } catch (err) {
-                console.error('Error fetching order status:', err);
-                orderStatusResult.innerHTML = `
-                       <div class="status-display bg-red-100 border border-red-300 text-red-800 text-sm font-semibold px-4 py-3 rounded-lg flex items-center justify-center">
-                           <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                           <span>Could not fetch status.</span>
-                       </div>`;
-            } finally {
-                 checkOrderStatusBtn.disabled = false;
-                 if(orderStatusResult.textContent === 'Checking...') {
-                     orderStatusResult.textContent = ''; // Clear "Checking..." if an error was handled as innerHTML
-                 }
+            prevBtn.addEventListener('click', () => {
+                if (currentSlide > 0) {
+                    currentSlide--;
+                    updateCarouselControls();
+                }
+            });
+
+            sliderContainer.addEventListener('touchstart', e => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            sliderContainer.addEventListener('touchend', e => {
+                touchEndX = e.changedTouches[0].screenX;
+                handleSwipe();
+            });
+
+            // Initialize page
+            initializeShopCarousel();
+            loadStaticMagazines('magazine-grid-container-2', 2, 3);
+            loadReviews();
+           
+            const thoughtBox = document.getElementById('thought-box');
+            const shareNowBtn = document.getElementById('share-now-btn');
+            const starContainer = document.getElementById('star-rating-container');
+            const reviewOverlay = document.getElementById('review-overlay');
+            const reviewModal = document.getElementById('review-modal');
+            const closeBtn = document.getElementById('close-review-modal');
+            const submitBtn = document.getElementById('submit-review-btn');
+            const ratingSlider = document.getElementById('rating-slider');
+            const ratingValue = document.getElementById('rating-value');
+           
+            starContainer.addEventListener('click', () => {
+                reviewOverlay.classList.remove('hidden');
+                reviewOverlay.classList.add('flex');
+                setTimeout(() => {
+                    reviewOverlay.classList.remove('opacity-0');
+                    reviewModal.classList.remove('scale-95');
+                }, 10);
+            });
+           
+            function closeReviewModal() {
+                 reviewOverlay.classList.add('opacity-0');
+                 reviewModal.classList.add('scale-95');
+                 setTimeout(() => {
+                     reviewOverlay.classList.add('hidden');
+                     reviewOverlay.classList.remove('flex');
+                     document.getElementById('review-form-content').classList.remove('hidden');
+                     document.getElementById('review-feedback').classList.add('hidden');
+                 }, 300);
             }
-        });
+           
+            closeBtn.addEventListener('click', closeReviewModal);
+           
+            ratingSlider.addEventListener('input', () => {
+                ratingValue.textContent = parseFloat(ratingSlider.value).toFixed(1);
+            });
 
-
-        // Initial Load and Global Listeners
-        document.addEventListener('DOMContentLoaded', () => {
-              updateHeaderPosition();
-              const mainPageGrids = document.querySelectorAll('.main-page-grid');
-              mainPageGrids.forEach(async (grid) => {
-                  let { data: magazines, error } = await supabase
-                       .from('Web Data')
-                       .select('Name, "Cover Page"')
-                       .order('Name', { ascending: true })
-                       .limit(2);
-                  
-                  if (magazines) {
-                      magazines.forEach(magazine => {
-                          grid.innerHTML += createProductCard(magazine);
-                      });
-                  }
-              });
-
-            document.body.addEventListener('click', async function(e) {
-                const card = e.target.closest('.product-card');
-                if (card) {
-                    const name = card.dataset.name;
-                    const imageUrl = card.dataset.image;
-                    
-                    showMagazineDetails(name, imageUrl);
-
-                    if (!mainPage.classList.contains('hidden')) {
-                        previousPage = 'mainPage';
-                        mainPage.classList.add('hidden');
-                    } else if (!shopPage.classList.contains('hidden')) {
-                        previousPage = 'shopPage';
-                        shopPage.classList.add('hidden');
-                    }
-
-                    magazineDetailPage.classList.remove('hidden');
-                    window.scrollTo(0, 0);
-
-                    let { data: relatedMagazines, error } = await supabase
-                        .from('Web Data')
-                        .select('Name, "Cover Page"')
-                        .limit(2);
-                    
-                    if (relatedMagazines) {
-                        displayProducts(relatedMagazines, 'relatedProductsGrid');
-                    }
+            thoughtBox.addEventListener('input', () => {
+                if (thoughtBox.value.trim() !== '') {
+                    shareNowBtn.disabled = false;
+                    shareNowBtn.classList.remove('bg-gray-400', 'border-gray-400');
+                    shareNowBtn.classList.add('bg-black', 'border-black');
+                } else {
+                    shareNowBtn.disabled = true;
+                    shareNowBtn.classList.add('bg-gray-400', 'border-gray-400');
+                    shareNowBtn.classList.remove('bg-black', 'border-black');
                 }
             });
 
-            const accordionHeaders = document.querySelectorAll('.accordion-header');
-            accordionHeaders.forEach(header => {
-                header.addEventListener('click', () => {
-                    const content = header.nextElementSibling;
-                    const chevron = header.querySelector('.chevron');
-                    
-                    if(content.style.maxHeight && content.style.maxHeight !== '0px') {
-                        content.style.maxHeight = '0px';
-                    } else {
-                        // The content needs to have its inner div for scrollHeight to be calculated correctly
-                        content.style.maxHeight = content.scrollHeight + 'px';
-                    }
+            submitBtn.addEventListener('click', async () => {
+                const name = document.getElementById('reviewer-name').value;
+                const reviewText = document.getElementById('review-text').value;
+                const rating = parseFloat(ratingSlider.value);
+                const feedbackDiv = document.getElementById('review-feedback');
 
-                    if (chevron) {
-                       chevron.classList.toggle('rotate-180');
-                    }
-                });
+                if (!name || !reviewText) {
+                    alert('Please fill out all fields.');
+                    return;
+                }
+
+                document.getElementById('review-form-content').classList.add('hidden');
+                feedbackDiv.classList.remove('hidden');
+                feedbackDiv.innerHTML = '<p>Submitting review...</p>';
+
+                try {
+                    const genderResponse = await fetch(`https://api.genderize.io?name=${name.split(' ')[0]}`);
+                    const genderData = await genderResponse.json();
+                    const gender = genderData.gender || 'unknown';
+
+                    const { error } = await supabase.from('Main Reviews').insert([{
+                        Name: name,
+                        Review: reviewText,
+                        Rating: rating,
+                        Gender: gender
+                    }]);
+
+                    if (error) throw error;
+                   
+                    feedbackDiv.innerHTML = '<p class="text-green-600 font-semibold">The review is added.</p>';
+                    loadReviews(); // Refresh the reviews
+                    setTimeout(closeReviewModal, 2000);
+
+                } catch (error) {
+                    console.error('Error submitting review:', error);
+                    feedbackDiv.innerHTML = `<p class="text-red-500">Failed to submit review. Please try again.</p>`;
+                    setTimeout(() => {
+                          document.getElementById('review-form-content').classList.remove('hidden');
+                          feedbackDiv.classList.add('hidden');
+                    }, 3000);
+                }
             });
 
-            const imageSwiper = document.getElementById('imageSwiper');
-            imageSwiper.addEventListener('scroll', () => {
-                const swiperDots = document.getElementById('swiperDots');
-                const slideWidth = imageSwiper.querySelector('div').clientWidth;
-                const currentIndex = Math.round(imageSwiper.scrollLeft / slideWidth);
-                
-                Array.from(swiperDots.children).forEach((dot, index) => {
-                    dot.classList.toggle('bg-black', index === currentIndex);
-                    dot.classList.toggle('bg-gray-400', index !== currentIndex);
+            // --- FIX for mobile viewport issue after keyboard closes ---
+            const allTextInputs = document.querySelectorAll('input[type="text"], input[type="email"], textarea');
+            const announcementBanner = document.getElementById('announcement-banner');
+            const mainHeader = document.querySelector('header');
+
+            const elementsToFix = [announcementBanner, mainHeader].filter(Boolean);
+
+            allTextInputs.forEach(input => {
+                input.addEventListener('blur', () => {
+                    // This is a robust fix for a visual bug in some mobile browsers where
+                    // fixed/sticky elements don't repaint correctly after the virtual keyboard closes.
+                    // This forces the browser to recalculate the layout and repaint the elements.
+                    elementsToFix.forEach(el => {
+                        el.style.display = 'none';
+                        // The getComputedStyle call is a trick to ensure the browser processes the 'none' display value
+                        // before we set it back to its original value.
+                        window.getComputedStyle(el).display; 
+                        el.style.display = ''; // Reset to default (flex, block, etc.)
+                    });
                 });
             });
         });
     </script>
+
 </body>
 </html>
-
