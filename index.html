@@ -184,6 +184,26 @@
         input[type=number] {
           -moz-appearance: textfield;
         }
+        
+        /* Cart Overlay Styles */
+        #cart-bg-overlay {
+            transition: opacity 0.4s ease-in-out;
+        }
+        #cart-overlay {
+            transform: translateY(100%);
+            transition: transform 0.4s ease-in-out;
+            box-shadow: inset 0 1px 0 0 rgb(0 0 0 / 0.05);
+        }
+        #cart-overlay.is-open {
+            transform: translateY(0);
+        }
+        #cart-items-container::-webkit-scrollbar {
+            display: none;
+        }
+        #cart-items-container {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
 
     </style>
 </head>
@@ -260,7 +280,7 @@
                              </button>
                         </div>
                         <!-- Cart Icon -->
-                        <button aria-label="Open Cart" class="p-2 rounded-full text-gray-800 hover:bg-gray-100">
+                        <button id="cart-trigger" aria-label="Open Cart" class="p-2 rounded-full text-gray-800 hover:bg-gray-100">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                             </svg>
@@ -354,9 +374,9 @@
                 <div class="mt-10 w-full bg-brand-pink h-[300px] flex flex-col items-center justify-center px-4">
                     <p class="text-center text-[17.2px] font-medium text-gray-800">Didn't Found Your Favourite Magazine?</p>
                     <div class="mt-3 inline-block bg-brand-mauve px-6 py-2">
-                        <p class="text-center text-[11.5px] font-medium text-black">We Found You a Solutionâ¦</p>
+                        <p class="text-center text-[11.5px] font-medium text-black">We Found You a Solution…</p>
                     </div>
-                    <img id="custom-magazine-trigger" src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/cmimage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2NtaW1hZ2UucG5nIiwiaWF0IjoxNzU5MTMzODczLCJleHAiOjE3OTA2Njk4NzN9.ZzedvrkvDqB_4-Y-DullNquFobcIrqCrQRhcO-jzo-o" 
+                    <img id="custom-magazine-trigger" src="https://fptwwowwzmourfkffibm.supabase.co/storage/v1/object/sign/Website/cmimage.png?token=eyJraWQiOiJzdG9yYWdlLXVybC1zaWduaW5nLWtleV8xNWE0YzlhOS04OTEwLTQ0YzQtYTkwYS1hYWNlMzQzNjg0NjkiLCJhbGciOiJIUzI1NiJ9.eyJ1cmwiOiJXZWJzaXRlL2NtaW1hZ2UucG5nIiwiaWF0IjoxNzYwMDc4ODEzLCJleHAiOjE3OTE2MTQ4MTN9.tX7nGM5qnK_c5VAG3Nxj0NZ1iHp0vYKZfVFqyA0eVg4" 
                          alt="Custom Magazine solution" 
                          class="mt-4 h-[164px] object-contain cursor-pointer">
                 </div>
@@ -402,7 +422,7 @@
                     <div class="mt-6 px-[37px]">
                         <textarea id="thought-box"
                                   class="w-full h-[208px] border-2 border-black p-4 font-medium resize-none focus:outline-none focus:ring-2 focus:ring-brand-purple placeholder:text-placeholder-gray placeholder:font-medium text-base placeholder:text-sm"
-                                  placeholder="Share anything you want us to improveâ¦"></textarea>
+                                  placeholder="Share anything you want us to improve…"></textarea>
                     </div>
                     <div class="mt-6 flex justify-center">
                         <button id="share-now-btn" disabled
@@ -454,7 +474,7 @@
                     <div class="w-full px-[30px] mt-6 space-y-3">
                         <input type="text" placeholder="Full name" class="w-full h-[40px] px-4 font-medium border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-purple text-sm">
                         <input type="email" placeholder="Email Address" class="w-full h-[40px] px-4 font-medium border border-gray-400 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-purple text-sm">
-                        <textarea placeholder="Briefly write your queryâ¦" class="w-full h-[120px] px-4 py-2 font-medium border border-gray-400 rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-brand-purple text-sm"></textarea>
+                        <textarea placeholder="Briefly write your query…" class="w-full h-[120px] px-4 py-2 font-medium border border-gray-400 rounded-md resize-none focus:outline-none focus:ring-2 focus:ring-brand-purple text-sm"></textarea>
                     </div>
                     <div class="mt-8">
                         <button class="w-[145px] h-[46px] bg-transparent border-2 border-black text-[15.8px] font-semibold text-black hover:bg-black hover:text-white transition-colors duration-300 flex-shrink-0">
@@ -491,12 +511,11 @@
                      <div class="mx-4 my-4 p-4 bg-white rounded-lg border border-gray-300 shadow-[inset_0_-2px_4px_rgba(0,0,0,0.06)]">
                          <h2 class="text-center text-lg font-semibold text-gray-800">Personalized Custom Magazine</h2>
                     </div>
-                    <!-- The existing custom magazine section will be appended here by JS -->
                 </div>
             </div>
         </div>
         
-        <!-- Custom Magazine Section (Will be moved via JS) -->
+        <!-- Custom Magazine Section -->
         <section id="custom-magazine-section" class="hidden custom-magazine-section py-10 px-4 sm:px-6 lg:px-8">
             <div class="max-w-4xl mx-auto">
                 <div class="text-center mb-8">
@@ -592,7 +611,7 @@
                          </div>
 
                          <!-- Add to Cart Button -->
-                         <button class="w-full max-w-xs h-12 flex items-center justify-center gap-3 border-2 border-black text-black font-semibold text-base py-3 px-8 rounded-lg hover:bg-black hover:text-white transition-colors duration-300 group">
+                         <button id="custom-add-to-cart-btn" class="w-full max-w-xs h-12 flex items-center justify-center gap-3 border-2 border-black text-black font-semibold text-base py-3 px-8 rounded-lg hover:bg-black hover:text-white transition-colors duration-300 group">
                              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-black group-hover:text-white transition-colors duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                              </svg>
@@ -689,7 +708,7 @@
                 <div class="mt-[38px] space-y-[7px]">
                     <!-- Button 1 -->
                     <div class="px-[59px]">
-                        <button class="w-full h-[44px] bg-white border-[0.5px] border-[#C5C5C5] rounded-[10px] shadow-[0_1px_1px_rgba(0,0,0,0.1)] flex items-center justify-center">
+                        <button id="detail-add-to-cart-btn" class="w-full h-[44px] bg-white border-[0.5px] border-[#C5C5C5] rounded-[10px] shadow-[0_1px_1px_rgba(0,0,0,0.1)] flex items-center justify-center">
                             <span class="text-[14.3px] font-medium text-[#404040]">Add To Cart</span>
                         </button>
                     </div>
@@ -887,6 +906,49 @@
     <!-- Search Overlay -->
     <div id="search-overlay" class="fixed inset-0 bg-black bg-opacity-20 z-40 hidden opacity-0"></div>
 
+    <!-- Cart Overlay -->
+    <div id="cart-bg-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-[80] hidden opacity-0"></div>
+    <div id="cart-overlay" class="fixed bottom-0 left-0 right-0 h-[572px] max-w-md mx-auto bg-white rounded-t-[30px] z-[90] flex flex-col">
+        <!-- Cart Header -->
+        <div class="pt-8 text-center">
+            <h2 class="font-medium text-[16px] text-[#3C3C3C]">Your Magzora Cart</h2>
+        </div>
+        
+        <!-- Divider -->
+        <div class="mt-6 flex justify-center items-center">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 0L12 6L6 12L0 6L6 0Z" fill="black"/></svg>
+            <div class="w-[296px] h-px bg-black"></div>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 0L12 6L6 12L0 6L6 0Z" fill="black"/></svg>
+        </div>
+
+        <!-- Item Count -->
+        <div class="mt-[22px] mx-auto w-[146px] h-8 flex items-center justify-center border-[0.5px] border-black rounded-[18px] shadow-md">
+            <p id="cart-item-count" class="font-medium text-xs">0 items</p>
+        </div>
+
+        <!-- Cart Items -->
+        <div id="cart-items-container" class="mt-[29px] flex-grow space-y-[5px] overflow-y-auto px-6">
+            <!-- Cart items will be injected here -->
+            <p id="cart-empty-msg" class="text-center text-gray-500 pt-10">Your cart is empty.</p>
+        </div>
+
+        <!-- Total Price -->
+        <div class="mt-[17px] mx-auto w-[262px] h-10 flex items-center justify-between px-5 bg-white border border-[#8C8C8C] rounded-[14px]">
+            <p class="font-medium text-xs text-[#636363]">Total Price</p>
+            <p id="cart-total-price" class="font-medium text-base">0rs</p>
+        </div>
+
+        <!-- Delivery Note -->
+        <p class="mt-[10px] text-center text-[9px] italic text-[#838383]">You can expect the order delivery after 3 days of confirming order.</p>
+
+        <!-- Buttons -->
+        <div class="mt-[15px] px-[37px] pb-[23px]">
+            <button class="w-full h-10 bg-[#FFDBFA] rounded-[7px] font-medium text-xs">Proceed To Checkout</button>
+            <button id="continue-shopping-btn" class="mt-[5px] w-full h-10 bg-[#E3E3E3] rounded-[7px] font-medium text-xs">Continue Shopping</button>
+        </div>
+    </div>
+
+
     <script type="module">
         // Initialize Supabase client
         const supabaseUrl = 'https://fptwwowwzmourfkffibm.supabase.co';
@@ -1033,7 +1095,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const mainContent = document.getElementById('main-content');
-            let customMagazineSection = document.getElementById('custom-magazine-section');
+            const customMagazineSection = document.getElementById('custom-magazine-section');
             const magazineDetailPage = document.getElementById('magazineDetailPage');
             
             // --- NEW Animated Search Bar Logic ---
@@ -1446,23 +1508,69 @@
                 });
             });
 
-            // --- Custom Magazine Logic ---
+            // --- Custom Magazine & Page Navigation Logic ---
             const customMagazineTrigger = document.getElementById('custom-magazine-trigger');
+            const shopNowBtn = document.getElementById('shop-now-btn');
+            const shopPage = document.getElementById('shopPage');
+            const shopImageTrigger = document.getElementById('shop-image-trigger');
+            const initialShopText = document.getElementById('initial-shop-text');
+            const shopContentArea = document.getElementById('shop-content-area');
+            const availableMagazinesSection = document.getElementById('available-magazines-section');
+            const personalizedMagazineSection = document.getElementById('personalized-magazine-section');
+            const personalizedTitleContainer = personalizedMagazineSection.querySelector('.mx-4.my-4');
+            const allMagazinesGrid = document.getElementById('all-magazines-grid');
             
+            // Move the custom magazine section into its new home on page load
+            if (customMagazineSection && personalizedMagazineSection) {
+                personalizedMagazineSection.appendChild(customMagazineSection);
+            }
+
             const totalPagesSlider = document.getElementById('total-pages');
             const totalPagesValue = document.getElementById('total-pages-value');
             const pageDetailsContainer = document.getElementById('page-details-container');
             const totalPriceDisplay = document.getElementById('total-price');
             const pricePerPage = 300;
-            
             const quantityDisplay = document.getElementById('quantity-display');
             const quantityPlusBtn = document.getElementById('quantity-plus');
             const quantityMinusBtn = document.getElementById('quantity-minus');
             
+            // CORRECTED LOGIC
             customMagazineTrigger.addEventListener('click', () => {
                 mainContent.classList.add('hidden');
                 magazineDetailPage.classList.add('hidden');
+                shopPage.classList.remove('hidden');
+
+                // Hide shop-specific elements for direct access
+                shopImageTrigger.classList.add('hidden');
+                initialShopText.classList.add('hidden');
+                if (personalizedTitleContainer) {
+                    personalizedTitleContainer.classList.add('hidden');
+                }
+
+                // Show only the custom magazine form
+                shopContentArea.classList.remove('hidden');
+                availableMagazinesSection.classList.add('hidden');
+                personalizedMagazineSection.classList.remove('hidden');
                 customMagazineSection.classList.remove('hidden');
+                
+                window.scrollTo(0, 0);
+            });
+
+            shopNowBtn.addEventListener('click', () => {
+                mainContent.classList.add('hidden');
+                magazineDetailPage.classList.add('hidden');
+                shopPage.classList.remove('hidden');
+
+                // Reset the shop page to its initial state
+                shopImageTrigger.classList.remove('hidden');
+                initialShopText.classList.remove('hidden');
+                shopContentArea.classList.add('hidden');
+                availableMagazinesSection.classList.add('hidden');
+                personalizedMagazineSection.classList.add('hidden');
+                if (personalizedTitleContainer) {
+                    personalizedTitleContainer.classList.remove('hidden');
+                }
+                
                 window.scrollTo(0, 0);
             });
 
@@ -1517,7 +1625,7 @@
                 }
             });
 
-            // Initial setup
+            // Initial setup for customizer
             generatePageDetails(totalPagesSlider.value);
             updatePrice();
 
@@ -1553,30 +1661,8 @@
             const detailMagazineImage = document.getElementById('detailMagazineImage');
             const detailTopPill = document.getElementById('detailTopPill');
             const backBtn = document.getElementById('back-btn');
-
-            const shopNowBtn = document.getElementById('shop-now-btn');
-            const shopPage = document.getElementById('shopPage');
-            const shopImageTrigger = document.getElementById('shop-image-trigger');
-            const initialShopText = document.getElementById('initial-shop-text');
-            const shopContentArea = document.getElementById('shop-content-area');
-            const availableMagazinesSection = document.getElementById('available-magazines-section');
-            const personalizedMagazineSection = document.getElementById('personalized-magazine-section');
-            const allMagazinesGrid = document.getElementById('all-magazines-grid');
-
             let previousPage = 'main'; // To track navigation
 
-            // Move the custom magazine section into its new home
-            if (customMagazineSection && personalizedMagazineSection) {
-                personalizedMagazineSection.appendChild(customMagazineSection);
-            }
-
-            shopNowBtn.addEventListener('click', () => {
-                mainContent.classList.add('hidden');
-                magazineDetailPage.classList.add('hidden');
-                shopPage.classList.remove('hidden');
-                window.scrollTo(0, 0);
-            });
-            
             async function loadAllMagazines() {
                 allMagazinesGrid.innerHTML = '<p class="col-span-2 text-center text-gray-500">Loading all magazines...</p>';
                 try {
@@ -1619,11 +1705,7 @@
             document.body.addEventListener('click', function(e) {
                 const card = e.target.closest('.product-card');
                 if (card) {
-                    if (!shopPage.classList.contains('hidden')) {
-                        previousPage = 'shop';
-                    } else {
-                        previousPage = 'main';
-                    }
+                    previousPage = shopPage.classList.contains('hidden') ? 'main' : 'shop';
                     const name = card.dataset.name;
                     const imageUrl = card.dataset.image;
                     showMagazineDetails(name, imageUrl);
@@ -1682,6 +1764,148 @@
                 }
             }
 
+             // --- CART LOGIC ---
+            const cartTrigger = document.getElementById('cart-trigger');
+            const cartBgOverlay = document.getElementById('cart-bg-overlay');
+            const cartOverlay = document.getElementById('cart-overlay');
+            const continueShoppingBtn = document.getElementById('continue-shopping-btn');
+            const cartItemsContainer = document.getElementById('cart-items-container');
+            const cartItemCount = document.getElementById('cart-item-count');
+            const cartTotalPrice = document.getElementById('cart-total-price');
+            const cartEmptyMsg = document.getElementById('cart-empty-msg');
+            const detailAddToCartBtn = document.getElementById('detail-add-to-cart-btn');
+            const customAddToCartBtn = document.getElementById('custom-add-to-cart-btn');
+            
+            let cartItems = [];
+            const elevenlabsWidget = document.querySelector('elevenlabs-convai');
+
+            const openCart = () => {
+                document.body.classList.add('overflow-hidden');
+                cartBgOverlay.classList.remove('hidden');
+                if (elevenlabsWidget) elevenlabsWidget.style.display = 'none';
+                setTimeout(() => {
+                    cartBgOverlay.classList.remove('opacity-0');
+                    cartOverlay.classList.add('is-open');
+                }, 10);
+            };
+
+            const closeCart = () => {
+                document.body.classList.remove('overflow-hidden');
+                cartBgOverlay.classList.add('opacity-0');
+                cartOverlay.classList.remove('is-open');
+                if (elevenlabsWidget) elevenlabsWidget.style.display = '';
+                setTimeout(() => {
+                    cartBgOverlay.classList.add('hidden');
+                }, 400);
+            };
+
+            const renderCart = () => {
+                cartItemsContainer.innerHTML = '';
+                if (cartItems.length === 0) {
+                    cartItemsContainer.appendChild(cartEmptyMsg);
+                    cartEmptyMsg.classList.remove('hidden');
+                } else {
+                    cartEmptyMsg.classList.add('hidden');
+                    cartItems.forEach(item => {
+                        const itemEl = document.createElement('div');
+                        itemEl.className = 'h-[66px] bg-[#F2F2F2] rounded-[4px] flex items-center px-1.5 transition-all duration-300';
+                        itemEl.innerHTML = `
+                            <img src="${item.image}" alt="${item.name}" class="w-[35px] h-[54px] rounded-[2px] object-cover">
+                            <div class="ml-[15px] flex-grow">
+                                <p class="font-medium text-xs -mt-1.5">${item.name} Magazine</p>
+                                <div class="flex items-center mt-[7px]">
+                                    <p class="font-medium text-[9px] text-[#767676]">Quantity</p>
+                                    <div class="ml-1.5 w-[85px] h-[17px] bg-white rounded-[23px] flex items-center justify-between px-2">
+                                        <svg class="w-[5px] h-[5px] cursor-pointer quantity-decrease" data-item-name="${item.name}" viewBox="0 0 5 5" fill="none" xmlns="http://www.w3.org/2000/svg" style="transform: rotate(180deg);"><path d="M0 2.5L5 0V5L0 2.5Z" fill="black"/></svg>
+                                        <span class="font-medium text-[9px]">${String(item.quantity).padStart(2, '0')}</span>
+                                        <svg class="w-[5px] h-[5px] cursor-pointer quantity-increase" data-item-name="${item.name}" viewBox="0 0 5 5" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M0 2.5L5 0V5L0 2.5Z" fill="black"/></svg>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <p class="font-medium text-[15px] mr-[21px]">${item.price * item.quantity}rs</p>
+                                <button data-item-name="${item.name}" class="remove-item-btn w-6 h-6 rounded-full bg-white border-[0.5px] border-[#BABABA] flex items-center justify-center text-[#7C7C7C] text-sm">×</button>
+                            </div>
+                        `;
+                        cartItemsContainer.appendChild(itemEl);
+                    });
+                }
+                
+                const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+                cartItemCount.textContent = `${totalItems} item${totalItems !== 1 ? 's' : ''}`;
+
+                const totalPrice = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+                cartTotalPrice.textContent = `${totalPrice}rs`;
+            };
+
+            const addToCart = (name, image, price) => {
+                const existingItem = cartItems.find(item => item.name === name);
+                if (existingItem) {
+                    existingItem.quantity++;
+                } else {
+                    cartItems.push({ name, image, price, quantity: 1, id: Date.now() });
+                }
+                renderCart();
+                openCart();
+            };
+
+            cartTrigger.addEventListener('click', openCart);
+            cartBgOverlay.addEventListener('click', closeCart);
+            continueShoppingBtn.addEventListener('click', closeCart);
+
+            document.body.addEventListener('click', (e) => {
+                const card = e.target.closest('.product-card');
+                if (card) {
+                    // This listener is now ONLY for navigation, not for adding to cart.
+                    previousPage = shopPage.classList.contains('hidden') ? 'main' : 'shop';
+                    const name = card.dataset.name;
+                    const imageUrl = card.dataset.image;
+                    showMagazineDetails(name, imageUrl);
+                }
+            });
+            
+            cartItemsContainer.addEventListener('click', (e) => {
+                const itemName = e.target.dataset.itemName;
+                if (!itemName) return;
+
+                const itemIndex = cartItems.findIndex(item => item.name === itemName);
+                if (itemIndex === -1) return;
+
+                if (e.target.closest('.quantity-increase')) {
+                    cartItems[itemIndex].quantity++;
+                    renderCart();
+                } else if (e.target.closest('.quantity-decrease')) {
+                    if (cartItems[itemIndex].quantity > 1) {
+                        cartItems[itemIndex].quantity--;
+                        renderCart();
+                    }
+                } else if (e.target.closest('.remove-item-btn')) {
+                    const itemEl = e.target.closest('.h-\\[66px\\]');
+                    if (itemEl) {
+                        itemEl.classList.add('opacity-0', 'scale-90');
+                        setTimeout(() => {
+                            cartItems.splice(itemIndex, 1);
+                            renderCart();
+                        }, 300);
+                    }
+                }
+            });
+
+            detailAddToCartBtn.addEventListener('click', () => {
+                 const name = detailMagazineName.textContent.replace(' Magazine', '');
+                 const image = detailMagazineImage.src;
+                 addToCart(name, image, 1600);
+            });
+            customAddToCartBtn.addEventListener('click', () => {
+                const name = document.getElementById('magazine-name').value || 'Custom';
+                const price = parseInt(totalPriceDisplay.textContent.replace('Rs', ''));
+                const quantity = parseInt(quantityDisplay.textContent);
+                 addToCart(`${name} (Custom)`, 'https://placehold.co/70x108/ffdbfa/333?text=Custom', price/quantity);
+            });
+
+            // Initial render
+            renderCart();
+
         });
     </script>
 
@@ -1691,3 +1915,5 @@
 
 </body>
 </html>
+
+
