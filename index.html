@@ -1345,7 +1345,9 @@ function createMagazineCard(magazine) {
     return `
         <div class="bg-white border border-black cursor-pointer product-card" 
              data-name="${safeName}" 
-             data-image="${coverImage}">
+             data-image="${coverImage}"
+             data-price="${magazine.Price}"
+             data-pages="${magazine['Total Pages']}">
             <img src="${coverImage}" alt="Cover of ${magazine.Name}" class="w-full h-auto object-cover pointer-events-none">
             <div class="text-center p-2 pointer-events-none">
                 <h3 class="magazine-title font-semibold text-black text-xs py-2 whitespace-nowrap overflow-hidden" 
@@ -1353,7 +1355,7 @@ function createMagazineCard(magazine) {
                     ${magazine.Name} Magazine
                 </h3>
                 <div class="bg-black text-white py-2 mt-1">
-                    <p class="text-sm font-medium">Rs 1600</p>
+                    <p class="text-sm font-medium">Rs ${magazine.Price}</p>
                 </div>
             </div>
         </div>
@@ -1368,14 +1370,13 @@ async function loadStaticMagazines(containerId, from, to) {
     let container = document.getElementById(containerId);
     if (!container) return;
 
-    // Check if it's a grid container or a regular one
     const gridContainer = container.querySelector('.grid');
     if(gridContainer) container = gridContainer;
 
     container.innerHTML = '<p class="col-span-2 text-center text-gray-500">Loading...</p>';
 
     try {
-        const { data, error } = await supabase.from('Web Data').select('Name, "Cover Page"').range(from, to);
+        const { data, error } = await supabase.from('Web Data').select('Name, "Cover Page", "Price", "Total Pages"').range(from, to);
         if (error) throw error;
         if (data && data.length > 0) {
             container.innerHTML = data.map(createMagazineCard).join('');
@@ -1397,7 +1398,6 @@ function getAvatarUrl(gender) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    // --- Page Elements ---
     const mainContent = document.getElementById('main-content');
     const customMagazineSection = document.getElementById('custom-magazine-section');
     const magazineDetailPage = document.getElementById('magazineDetailPage');
@@ -1405,7 +1405,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const shopPage = document.getElementById('shopPage');
     let allMagazineData = [];
     
-    // --- Helper Functions ---
     const showPage = (pageToShow) => {
         [mainContent, shopPage, customMagazineSection, magazineDetailPage, checkoutPage].forEach(page => {
             if (page === pageToShow) {
@@ -1417,7 +1416,6 @@ document.addEventListener('DOMContentLoaded', () => {
         window.scrollTo(0, 0);
     };
     
-    // --- Animated Search Bar Logic ---
     const mainHeader = document.getElementById('main-header');
     const searchWrapper = document.getElementById('search-wrapper');
     const searchInput = document.getElementById('search-input');
@@ -1465,7 +1463,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     searchOverlay.addEventListener('click', deactivateSearch);
     
-    // --- Shop Collection Carousel ---
     const sliderContainer = document.getElementById('magazine-slider-container');
     const prevBtn = document.getElementById('magazine-prev-btn');
     const nextBtn = document.getElementById('magazine-next-btn');
@@ -1491,10 +1488,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!sliderContainer) return;
         sliderContainer.innerHTML = '<p class="w-full text-center text-gray-500 px-[43px]">Loading...</p>';
         try {
-            const { data, error, count } = await supabase.from('Web Data').select('Name, "Cover Page"', { count: 'exact' }).range(0, 11);
+            const { data, error, count } = await supabase.from('Web Data').select('Name, "Cover Page", "Price", "Total Pages"', { count: 'exact' });
             if (error) throw error;
             
-            allMagazineData = data; // Store all fetched magazine data
+            allMagazineData = data;
             totalMagazines = count || allMagazineData.length;
             totalSlides = Math.ceil(allMagazineData.length / magazinesPerSlide);
             sliderContainer.innerHTML = ''; 
@@ -1522,13 +1519,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function handleSwipe() {
         const swipeThreshold = 50; 
-        if (touchEndX < touchStartX - swipeThreshold) { // Swiped left
+        if (touchEndX < touchStartX - swipeThreshold) {
             if (currentSlide < totalSlides - 1) {
                 currentSlide++;
                 updateCarouselControls();
             }
         }
-        if (touchEndX > touchStartX + swipeThreshold) { // Swiped right
+        if (touchEndX > touchStartX + swipeThreshold) {
             if (currentSlide > 0) {
                 currentSlide--;
                 updateCarouselControls();
@@ -1558,7 +1555,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- Creative Thought Box ---
     const thoughtBox = document.getElementById('thought-box');
     const shareNowBtn = document.getElementById('share-now-btn');
     
@@ -1606,7 +1602,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- Review Modal Logic ---
     const addReviewBtn = document.getElementById('add-review-stars-btn');
     const rateItBtn = document.getElementById('rate-it-btn');
     const reviewOverlay = document.getElementById('review-overlay');
@@ -1624,7 +1619,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const { data, error } = await supabase.from('Web Data').select('Name');
             if (error) throw error;
-            magazineSelect.innerHTML = '<option value="" disabled selected>Select your magazine...</option>'; // Reset
+            magazineSelect.innerHTML = '<option value="" disabled selected>Select your magazine...</option>';
             data.forEach(item => {
                 const option = document.createElement('option');
                 option.value = item.Name;
@@ -1772,14 +1767,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- FIX for mobile viewport issue after keyboard closes ---
     const allTextInputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], textarea, input[type="number"]');
     const announcementBanner = document.getElementById('announcement-banner');
     const mainHeaderEl = document.getElementById('main-header');
     const elementsToFix = [announcementBanner, mainHeaderEl].filter(Boolean);
     allTextInputs.forEach(input => {
         input.addEventListener('blur', () => {
-            window.scrollTo(0, 0); // Scroll to top to fix viewport jump
+            window.scrollTo(0, 0);
             elementsToFix.forEach(el => {
                 el.style.display = 'none';
                 window.getComputedStyle(el).display; 
@@ -1788,7 +1782,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // --- Custom Magazine & Page Navigation Logic ---
     const customMagazineTrigger = document.getElementById('custom-magazine-trigger');
     const shopNowBtn = document.getElementById('shop-now-btn');
     const shopImageTrigger = document.getElementById('shop-image-trigger');
@@ -1811,7 +1804,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!container) return;
         container.innerHTML = '<p class="col-span-2 text-center text-gray-500">Loading...</p>';
         try {
-            const { data, error } = await supabase.from('Web Data').select('Name, "Cover Page"').limit(10);
+            const { data, error } = await supabase.from('Web Data').select('Name, "Cover Page", "Price", "Total Pages"').limit(10);
             if (error) throw error;
             if (data && data.length > 0) {
                 const shuffled = data.sort(() => 0.5 - Math.random());
@@ -1895,7 +1888,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- Sidebar Logic ---
     const menuTrigger = document.getElementById('menu-trigger');
     const sidebar = document.getElementById('sidebar');
     const sidebarOverlay = document.getElementById('sidebar-overlay');
@@ -1919,12 +1911,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if(menuTrigger) menuTrigger.addEventListener('click', openSidebar);
     if(sidebarOverlay) sidebarOverlay.addEventListener('click', closeSidebar);
     
-    // --- Page Navigation & Detail Page Logic ---
     const detailMagazineName = document.getElementById('detailMagazineName');
     const detailMagazinePrice = document.getElementById('detailMagazinePrice');
     const detailMagazineImage = document.getElementById('detailMagazineImage');
     const detailTopPill = document.getElementById('detailTopPill');
     const detailMagazineDescription = document.getElementById('detailMagazineDescription');
+    const detailPages = document.getElementById('detailPages');
     const backBtn = document.getElementById('back-btn');
     const buyNowBtn = document.getElementById('buy-now-btn');
     let previousPageElement = mainContent;
@@ -1932,7 +1924,6 @@ document.addEventListener('DOMContentLoaded', () => {
     async function loadAllMagazinesForShopPage() {
         allMagazinesGrid.innerHTML = '<p class="col-span-2 text-center text-gray-500">Loading all magazines...</p>';
         try {
-            // Data is already fetched in allMagazineData
             if (allMagazineData && allMagazineData.length > 0) {
                 allMagazinesGrid.innerHTML = allMagazineData.map(createMagazineCard).join('');
                 allMagazinesGrid.querySelectorAll('.magazine-title').forEach(el => {
@@ -1953,11 +1944,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const halfWidth = rect.width / 2;
         initialShopText.classList.add('hidden');
         shopContentArea.classList.remove('hidden');
-        if (clickX > halfWidth) { // Right Half
+        if (clickX > halfWidth) {
             availableMagazinesSection.classList.remove('hidden');
             loadAllMagazinesForShopPage();
             showPage(shopPage);
-        } else { // Left Half
+        } else {
             showPage(customMagazineSection);
             loadRelatedCustomProducts();
         }
@@ -1975,7 +1966,9 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const name = card.dataset.name;
             const imageUrl = card.dataset.image;
-            showMagazineDetails(name, imageUrl);
+            const price = card.dataset.price;
+            const pages = card.dataset.pages;
+            showMagazineDetails(name, imageUrl, price, pages);
         }
     });
 
@@ -1987,10 +1980,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 500);
     });
     
-    async function showMagazineDetails(name, imageUrl) {
+    async function showMagazineDetails(name, imageUrl, price, pages) {
         showPage(magazineDetailPage);
         detailMagazineName.textContent = `${name} Magazine`;
-        detailMagazinePrice.textContent = `1600rs`;
+        detailMagazinePrice.textContent = `${price}rs`;
+        detailPages.textContent = String(pages || 6).padStart(2, '0');
         detailMagazineImage.src = imageUrl;
         detailTopPill.textContent = `${name} Magazine`;
         document.getElementById('detailQuantity').textContent = '01';
@@ -2000,17 +1994,14 @@ document.addEventListener('DOMContentLoaded', () => {
         relatedProductsContainer.innerHTML = '<p class="col-span-2 text-center text-gray-500">Loading...</p>';
 
         try {
-            // Fetch description and related products in parallel
             const [descResult, relatedResult] = await Promise.all([
                 supabase.from('Web Data').select('Description').eq('Name', name).single(),
-                supabase.from('Web Data').select('Name, "Cover Page"').neq('Name', name).limit(10)
+                supabase.from('Web Data').select('Name, "Cover Page", "Price", "Total Pages"').neq('Name', name).limit(10)
             ]);
 
-            // Handle description
             if (descResult.error) throw descResult.error;
             detailMagazineDescription.textContent = descResult.data.Description || 'No description available.';
 
-            // Handle related products
             if (relatedResult.error) throw relatedResult.error;
             const data = relatedResult.data;
             if (data && data.length > 0) {
@@ -2034,8 +2025,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if(buyNowBtn) buyNowBtn.addEventListener('click', () => {
         const name = detailMagazineName.textContent.replace(' Magazine', '');
         const image = detailMagazineImage.src;
+        const price = parseInt(detailMagazinePrice.textContent.replace('rs', ''));
         const quantity = parseInt(document.getElementById('detailQuantity').textContent);
-        addToCart(name, image, 1600, quantity);
+        addToCart(name, image, price, quantity);
         closeCart();
         setTimeout(() => {
             showPage(checkoutPage);
@@ -2043,7 +2035,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 100);
     });
 
-    // --- CART & CHECKOUT LOGIC ---
     const cartTrigger = document.getElementById('cart-trigger');
     const cartBgOverlay = document.getElementById('cart-bg-overlay');
     const cartOverlay = document.getElementById('cart-overlay');
@@ -2200,8 +2191,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if(detailAddToCartBtn) detailAddToCartBtn.addEventListener('click', () => {
         const name = detailMagazineName.textContent.replace(' Magazine', '');
         const image = detailMagazineImage.src;
+        const price = parseInt(detailMagazinePrice.textContent.replace('rs', ''));
         const quantity = parseInt(document.getElementById('detailQuantity').textContent);
-        addToCart(name, image, 1600, quantity);
+        addToCart(name, image, price, quantity);
         openCart();
     });
 
@@ -2605,7 +2597,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- Reach Us Form Logic ---
     const reachUsSection = document.getElementById('reach-us-section');
     if (reachUsSection) {
         const queryNameInput = reachUsSection.querySelector('input[type="text"]');
@@ -2635,7 +2626,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 querySendBtn.textContent = 'Sending...';
 
                 try {
-                    // NEW: Generate random 8-digit ID
                     const randomId = Math.floor(10000000 + Math.random() * 90000000);
 
                     const { error } = await supabase
@@ -2669,7 +2659,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // --- FAQ Logic ---
     const faqContainer = document.getElementById('faq-container');
     if (faqContainer) {
         faqContainer.addEventListener('click', (e) => {
@@ -2681,7 +2670,6 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
     
-    // --- Footer & Sidebar Navigation ---
     const smoothScrollTo = (elementId) => {
         const element = document.getElementById(elementId);
         if (element) {
@@ -2727,7 +2715,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('footer-send-query-link')?.addEventListener('click', (e) => { e.preventDefault(); smoothScrollTo('reach-us-section'); });
     document.getElementById('footer-track-order-link')?.addEventListener('click', (e) => { e.preventDefault(); openOrderTracker(); });
 
-    // Sidebar Links
     document.getElementById('sidebar-home')?.addEventListener('click', (e) => { e.preventDefault(); closeSidebar(); showPage(mainContent); });
     document.getElementById('sidebar-collection')?.addEventListener('click', (e) => { e.preventDefault(); closeSidebar(); shopNowBtn.click(); });
     document.getElementById('sidebar-gifting')?.addEventListener('click', packGiftHandler);
@@ -2735,7 +2722,6 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('sidebar-reach-us')?.addEventListener('click', (e) => { e.preventDefault(); closeSidebar(); smoothScrollTo('reach-us-section'); });
 
 
-    // --- Order Tracker Logic ---
     const trackerBgOverlay = document.getElementById('order-tracker-bg-overlay');
     const trackerModal = document.getElementById('order-tracker-modal');
     const checkNowBtn = document.getElementById('check-now-btn');
@@ -2815,7 +2801,6 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    // --- Search Logic ---
     searchInput.addEventListener('input', () => {
         const query = searchInput.value.toLowerCase().trim();
         if (query.length < 1) {
@@ -2833,7 +2818,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 item.textContent = mag.Name;
                 item.addEventListener('click', () => {
                     deactivateSearch();
-                    showMagazineDetails(mag.Name, mag['Cover Page']);
+                    showMagazineDetails(mag.Name, mag['Cover Page'], mag.Price, mag['Total Pages']);
                 });
                 searchResultsContainer.appendChild(item);
             });
@@ -2855,6 +2840,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updatePrice();
     }
 });
+
 
     </script>
     
